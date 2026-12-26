@@ -18,6 +18,7 @@ Finding IDs (SEC-001, BUG-002, …) refer to the November 2026 audit report.
 ### Fixed
 
 *   **Adding units or rows no longer moves the shape backwards** in the isometric views: the base stays where it is and the shape only grows taller. Zoom to fit now includes the top of tall stacks.
+*   **Turned 3D shapes in the isometric views:** connectors leave from the side they name (no more routes doubling back through the shape), and the shape stays inside its selection box, so marquee selection and the selection outline match what is drawn.
 
 ## 1.29.0
 
