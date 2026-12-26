@@ -358,6 +358,8 @@ npm run serve      # http://127.0.0.1:4173/threat-tiger.html
 npm run sync       # run after editing the script or threat_templates.json
 ```
 
+The app icon (`favicon.ico`, `icons/favicon.svg`, `apple-touch-icon.png`) is made from the source `icons/icon-1024.png`, which is the tiger's head from the logo; `python3 scripts/make-icons.py` (needs Pillow) rebuilds them all.
+
 `npm run sync` updates the parts of `threat-tiger.html` that are generated: the Content-Security-Policy hash of the inline script and the embedded copy of the templates. It also verifies the vendored files against `vendor/checksums.json`. The tests fail if you forget to run it.
 
 To run the tests in Chrome instead of Edge: `PW_CHANNEL=chrome npm test`. To test a running deployment, e.g. the Docker container: `PW_BASE_URL=http://127.0.0.1:8080 npm test`.
