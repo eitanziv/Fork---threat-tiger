@@ -4,7 +4,7 @@
 
 Threat Tiger is a single HTML file plus a few local assets. It needs no installation, no database and no internet connection, and it never sends your data anywhere: your architecture and threat assessments stay in your browser and in the files you export.
 
-**Current version: 1.28.3** (also shown in the app under Help & License). See [What's new](#whats-new-) and the [changelog](CHANGELOG.md).
+**Current version: 1.28.4** (also shown in the app under Help & License). See [What's new](#whats-new-) and the [changelog](CHANGELOG.md).
 
 A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tiger.html](https://jozeta.github.io/threat-tiger/threat-tiger.html)
 
@@ -56,6 +56,9 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 ---
 
 ## What's new 🆕
+
+**1.28.4**
+*   **Fixes:** moving a mind map cloud or a lane with the arrow keys no longer picks up shapes it passes over; *Space evenly* works around locked shapes; *Align* keeps selected shapes inside a moving cloud aligned; live status fixes for followed lines and cloud icons; faster redraws on large live models.
 
 **1.28.3**
 *   **No thin line under followed traffic:** while a line's traffic follows a node, only the moving dashes or dots and the arrowhead show (a selected line, print and PNG still draw the line).
