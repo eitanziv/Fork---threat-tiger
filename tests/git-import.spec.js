@@ -88,7 +88,7 @@ test('a bad link or a file that is not a model changes nothing', async ({ page }
   await openApp(page, { session: demoSession((s) => { s.projectTitle = 'Keep me'; }) });
   await fakeGitHubFiles(page);
   await openImport(page, 'https://example.com/whatever.json');
-  await expect(page.locator('#git-import-error')).toContainText(/GitHub or GitLab/i);
+  await expect(page.locator('#git-import-error')).toContainText(/GitHub, GitLab/i);
   await page.fill('#git-import-url', 'https://github.com/acme/models/blob/main/broken.json');
   await page.click('#btn-git-import-go');
   await expect(page.locator('#git-import-error')).toContainText(/not valid JSON/i);
