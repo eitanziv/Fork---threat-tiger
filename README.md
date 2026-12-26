@@ -4,7 +4,7 @@
 
 Threat Tiger is a single HTML file plus a few local assets. It needs no installation, no database and no internet connection, and it never sends your data anywhere: your architecture and threat assessments stay in your browser and in the files you export.
 
-**Current version: 1.28.4** (also shown in the app under Help & License). See [What's new](#whats-new-) and the [changelog](CHANGELOG.md).
+**Current version: 1.29.0** (also shown in the app under Help & License). See [What's new](#whats-new-) and the [changelog](CHANGELOG.md).
 
 A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tiger.html](https://jozeta.github.io/threat-tiger/threat-tiger.html)
 
@@ -52,11 +52,20 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
     <td width="50%"><img src="docs/images/3d.png" alt="3D flowchart shapes in the north-east isometric view"><br><sub><b>3D and isometric:</b> any flowchart shape as a solid, plus spheres, cones, pyramids and stacked layers</sub></td>
     <td width="50%"><img src="docs/images/diagrams.png" alt="C4 and BPMN shapes on the canvas"><br><sub><b>C4, UML, BPMN and ERD:</b> architecture and process diagrams next to the threat model</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/iso-shapes.png" alt="A server stack and a data panel on a platform, an admin screen and an anonymised data panel, in the isometric view"><br><sub><b>3D data shapes:</b> server stacks, data panels with sensitive and safe rows, screens and platforms</sub></td>
+    <td width="50%"></td>
+  </tr>
 </table>
 
 ---
 
 ## What's new 🆕
+
+**1.29.0**
+*   **3D data shapes:** a server stack (1 to 8 units), a data panel with labelled rows marked sensitive, safe or neutral (1 to 12 rows), a screen and a platform that carries the shapes on it, in Data Nodes & Icons. They are threat-model components, drawn in 3D in every view; live status colours the server stack's lights.
+*   **Git sync with Bitbucket Cloud and Gitea / Forgejo** (codeberg.org or your own server), for syncing, importing from a link and browsing repositories.
+*   **Its own app icon:** the tiger's head on the home screen, in the browser tab and as an SVG favicon.
 
 **1.28.4**
 *   **Fixes:** moving a mind map cloud or a lane with the arrow keys no longer picks up shapes it passes over; *Space evenly* works around locked shapes; *Align* keeps selected shapes inside a moving cloud aligned; live status fixes for followed lines and cloud icons; faster redraws on large live models.

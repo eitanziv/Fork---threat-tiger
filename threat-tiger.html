@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Threat Tiger - Threat Modeling With A Bite</title>
     <!-- Content-Security-Policy: the script hash is maintained by `npm run sync` (checked by tests/sync.spec.js). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WpjJ1HefZ0dYRyyZmlNOHh02PXrEiseECWr5OwB62DY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9DN4boC196B7DpSMWGAB2F9w6dNRuVFnTXggYsjJ1g0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- All assets are local (vendor/), so the app works offline. Versions are listed in vendor/README.md. -->
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -5191,7 +5191,7 @@
             </ul>
         </div>
         <figure class="tt-help-fig">
-            <img src="docs/help/menu.png" alt="The ☰ menu open, showing Model, Reports and diagrams, View, Settings, Help and About" width="327" height="626" loading="lazy">
+            <img src="docs/help/menu.png" alt="The ☰ menu open, showing Model, Reports and diagrams, View, Settings, Help and About" width="426" height="708" loading="lazy">
             <figcaption>The ☰ menu.</figcaption>
         </figure>
     </div>
@@ -5334,7 +5334,8 @@
                         <li><span class="tt-help-thumb" data-help-thumb="pal-dg-iso-panel"></span><strong>Data panel:</strong> a standing panel listing the data a component holds, 1 to 12 rows. In Properties each row has a text (up to 60 characters) and a tone: <em>Sensitive</em> (red, marked !), <em>Safe</em> (green, marked ✓) or <em>Neutral</em>; <em>Add row</em> and × change the number of rows. The name is the caption. Data store threats; the Markdown report lists the rows.</li>
                         <li><span class="tt-help-thumb" data-help-thumb="pal-dg-iso-screen"></span><strong>Screen / terminal:</strong> a client, console or endpoint, recognised as a workstation.</li>
                         <li><span class="tt-help-thumb" data-help-thumb="pal-dg-iso-platform"></span><strong>Platform slab:</strong> a base plate for a site, cluster or platform. It is drawn behind other shapes and carries the shapes standing on it when you move it (mouse or arrow keys), like the mind map boundary cloud. It is a component, not a trust boundary: use a trust zone for that.</li>
-                    </ul></li>
+                    </ul>
+                    <figure class="tt-help-fig"><img src="docs/help/iso-shapes.png" alt="A server stack and a data panel on a platform, an admin screen and an anonymised data panel, in the NE isometric view" width="888" height="498" loading="lazy"><figcaption>A platform carrying a server stack and a data panel, with a screen and an anonymised panel beside it (NE isometric view).</figcaption></figure></li>
                 <li><strong>Ready-made nodes</strong> (32, in three groups): <em>Network</em> (firewall, WAF, load balancer, API gateway, VPN gateway, IDS/IPS, reverse proxy, DNS, CDN, switch, router, Wi-Fi AP), <em>Security tooling</em> (SIEM, EDR agent, secrets vault, HSM, identity provider, PAM) and <em>Platforms &amp; devices</em> (message queue, cache, object storage, backup, container, Kubernetes, serverless function, AI/LLM model, CI/CD pipeline, Git repository, mail server, workstation, mobile app, IoT device). Each is a real component with the right type and subtypes, so it gets tailored threat suggestions straight away.</li>
                 <li><strong>Icon sets</strong> (about 5,500 icons): Devices &amp; security, Security &amp; DevOps brands, Tech &amp; OS logos, the official AWS, Azure, Microsoft Entra, Google Cloud and Kubernetes icons, Security architecture (Open Security Architecture: servers, firewalls, people such as black and white hats, sites, DevSecOps), Tabler and IBM Carbon (general network, security, infrastructure and developer symbols), Red Hat, SaaS &amp; dev logos (colour logos of SaaS, cloud, security, monitoring, data, DevOps and AI products) and Font Awesome brands. Each set loads when you open it. A placed icon shows the icon with its name underneath and is a normal component (data store, process…), so suggestions work. Hide sets you don’t use with ☰ → View → Icon sets.</li>
             </ul>
@@ -6491,7 +6492,7 @@ Orders DB,down,datastore,App,,,</pre></div>
 
     <script>
         // ── App identity ──────────────────────────────────────────────────────────
-        const APP_VERSION = '1.28.4';
+        const APP_VERSION = '1.29.0';
         const SCHEMA_VERSION = 1;
         const MAX_ZOOM = 2.5;
         const MIN_ZOOM = 0.15;              // UI-008: large diagrams must fit on small screens
