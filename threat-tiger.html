@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Threat Tiger - Threat Modeling With A Bite</title>
     <!-- Content-Security-Policy: the script hash is maintained by `npm run sync` (checked by tests/sync.spec.js). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-B7fRwrSjo1uAZ56gcTee7VnUWRAc3Gk5xWpyYG5LZo4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eRYPvVQ+AJYQTZD/kRjCt69q2/qxkU6lIHRviXHYw60='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- All assets are local (vendor/), so the app works offline. Versions are listed in vendor/README.md. -->
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link href="vendor/bootstrap-5.3.2/bootstrap.min.css" rel="stylesheet">
@@ -1648,6 +1648,17 @@
         }
 
         .fc3d-num { width: 4.75rem; flex: none; } .fc3d-auto { flex: none; }   /* Properties: 3D height and layer controls */
+        /* Isometric data shapes: the panel's row text keeps its tone colour on the dark canvas (it sits on the white panel) */
+        .dark-theme-canvas text.iso-row-text.iso-tone-sensitive { fill: #991b1b !important; }
+        .dark-theme-canvas text.iso-row-text.iso-tone-safe { fill: #166534 !important; }
+        .dark-theme-canvas text.iso-row-text.iso-tone-neutral { fill: #334155 !important; }
+        /* Properties: the panel rows editor (one line per row: text, tone, remove) fits 375 px */
+        .iso-row-edit { display: flex; gap: 4px; align-items: center; min-width: 0; }
+        .iso-row-edit .form-control { flex: 1 1 auto; min-width: 0; }
+        .iso-row-edit .form-select { flex: 0 0 6.6rem; width: 6.6rem; padding-right: 1.6rem; }
+        .iso-row-edit .btn { flex: 0 0 auto; min-width: 2.25rem; }
+        .iso-units-input { max-width: 6rem; }
+        @media (pointer: coarse) { .iso-row-edit .form-control, .iso-row-edit .form-select, .iso-row-edit .btn, .iso-row-add, .iso-units-input { min-height: 44px; } .iso-row-edit .btn { min-width: 44px; } }
         /* Attack-tree tag line (tactic · technique, outcome) keeps its colour on the pale fill in dark mode */
         .dark-theme-canvas text.at-shape-tag { fill: #7f1d1d !important; }
         .dark-theme-canvas text.at-shape-tag.at-tone-success { fill: #166534 !important; }
@@ -3868,6 +3879,20 @@
                                     <textarea class="form-control form-control-sm shadow-none font-monospace" id="props-dg-erdRows" rows="4"></textarea></div>
                             </div>
 
+                            <!-- Isometric data shapes: units of a server stack, rows of a data panel (renderIsoInspector) -->
+                            <div id="box-props-iso" class="card card-body p-2 bg-light border d-none">
+                                <h6 class="small fw-bold text-dark border-bottom pb-1 mb-2"><i class="bi bi-box me-1 text-primary" aria-hidden="true"></i>3D Data Shape</h6>
+                                <div class="mb-1" id="box-props-iso-units">
+                                    <label class="extra-small text-muted fw-bold mb-1" for="props-iso-units">Units in the stack (1–8)</label>
+                                    <input type="number" class="form-control form-control-sm shadow-none iso-units-input" id="props-iso-units" min="1" max="8" step="1" inputmode="numeric">
+                                </div>
+                                <div id="box-props-iso-rows">
+                                    <div class="extra-small text-muted fw-bold mb-1" id="props-iso-rows-lbl">Rows (1–12): text and how sensitive it is</div>
+                                    <div id="props-iso-rows" class="d-flex flex-column gap-1" role="list" aria-labelledby="props-iso-rows-lbl"></div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary mt-2 iso-row-add" id="props-iso-row-add"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add row</button>
+                                </div>
+                            </div>
+
                             <!-- Live status check (renderLiveStatusProps) -->
                             <div id="box-props-live-status" class="border rounded p-2 bg-light d-none">
                                 <div class="form-check form-switch mb-0">
@@ -5291,12 +5316,19 @@
             <ul>
                 <li><span class="tt-help-thumb" data-help-thumb="pal-custom-image"></span><strong>Custom Image / Icon:</strong> your own picture. Paste an image address or upload a local file in <em>Custom Graphic Source</em>. Uploaded images are stored inside the model.</li>
                 <li><span class="tt-help-thumb" data-help-thumb="pal-infrastructure"></span><strong>Infrastructure Node:</strong> a server, router or other device drawn as an icon in one of 16 colours. It has no security switches; use a process or store for that.</li>
+                <li><strong>3D data shapes</strong>, always drawn in 3D (they stand up in the isometric views) and real components, so they get threats and suggestions:
+                    <ul>
+                        <li><span class="tt-help-thumb" data-help-thumb="pal-dg-iso-server"></span><strong>Server stack:</strong> 1 to 8 server units (<em>Units in the stack</em> in Properties; the shape grows or shrinks with them). Threats of the infrastructure library, recognised as a server. With a status check, the units’ lights take the status colour instead of showing a dot.</li>
+                        <li><span class="tt-help-thumb" data-help-thumb="pal-dg-iso-panel"></span><strong>Data panel:</strong> a standing panel listing the data a component holds, 1 to 12 rows. In Properties each row has a text (up to 60 characters) and a tone: <em>Sensitive</em> (red, marked !), <em>Safe</em> (green, marked ✓) or <em>Neutral</em>; <em>Add row</em> and × change the number of rows. The name is the caption. Data store threats; the Markdown report lists the rows.</li>
+                        <li><span class="tt-help-thumb" data-help-thumb="pal-dg-iso-screen"></span><strong>Screen / terminal:</strong> a client, console or endpoint, recognised as a workstation.</li>
+                        <li><span class="tt-help-thumb" data-help-thumb="pal-dg-iso-platform"></span><strong>Platform slab:</strong> a base plate for a site, cluster or platform. It is drawn behind other shapes and carries the shapes standing on it when you move it (mouse or arrow keys), like the mind map boundary cloud. It is a component, not a trust boundary: use a trust zone for that.</li>
+                    </ul></li>
                 <li><strong>Ready-made nodes</strong> (32, in three groups): <em>Network</em> (firewall, WAF, load balancer, API gateway, VPN gateway, IDS/IPS, reverse proxy, DNS, CDN, switch, router, Wi-Fi AP), <em>Security tooling</em> (SIEM, EDR agent, secrets vault, HSM, identity provider, PAM) and <em>Platforms &amp; devices</em> (message queue, cache, object storage, backup, container, Kubernetes, serverless function, AI/LLM model, CI/CD pipeline, Git repository, mail server, workstation, mobile app, IoT device). Each is a real component with the right type and subtypes, so it gets tailored threat suggestions straight away.</li>
                 <li><strong>Icon sets</strong> (about 5,500 icons): Devices &amp; security, Security &amp; DevOps brands, Tech &amp; OS logos, the official AWS, Azure, Microsoft Entra, Google Cloud and Kubernetes icons, Security architecture (Open Security Architecture: servers, firewalls, people such as black and white hats, sites, DevSecOps), Tabler and IBM Carbon (general network, security, infrastructure and developer symbols), Red Hat, SaaS &amp; dev logos (colour logos of SaaS, cloud, security, monitoring, data, DevOps and AI products) and Font Awesome brands. Each set loads when you open it. A placed icon shows the icon with its name underneath and is a normal component (data store, process…), so suggestions work. Hide sets you don’t use with ☰ → View → Icon sets.</li>
             </ul>
         </div>
         <figure class="tt-help-fig narrow">
-            <img src="docs/help/palette-data-nodes.png" alt="The Data Nodes and Icons palette section with the search box, ready-made nodes and icon sets" width="261" height="508" loading="lazy">
+            <img src="docs/help/palette-data-nodes.png" alt="The Data Nodes and Icons palette section with the search box, the 3D data shapes, ready-made nodes and icon sets" width="261" height="760" loading="lazy">
             <figcaption>Data Nodes &amp; Icons, with the unified search.</figcaption>
         </figure>
     </div>
@@ -6690,7 +6722,38 @@ Orders DB,down,datastore,App,,,</pre></div>
             mm_note:                { group: 'mindmap', label: 'Note',              name: 'Note',            w: 160, h: 90,  fill: '#fef9c3', stroke: '#ca8a04', desc: 'A sticky note with a folded corner for comments and open questions. The name is the note text.' },
             mm_summary:             { group: 'mindmap', label: 'Summary bracket',   name: 'Summary',         w: 40,  h: 140, fill: '#ffffff', stroke: '#64748b', desc: 'A curly brace that gathers several topics; its name is written beside it. Stretch it to cover the topics.' },
             mm_boundary:            { group: 'mindmap', label: 'Boundary cloud',    name: 'Boundary',        w: 420, h: 280, fill: '#e0f2fe', stroke: '#0284c7', desc: 'A cloud-outlined area that groups related topics. It is drawn behind other shapes and carries the shapes inside it when moved.' },
+            // Isometric data shapes (group 'iso': placed from Data Nodes & Icons, not from a diagram sub-group). Model components,
+            // always drawn in 3D (renderIsoShape); `subtypes` feed the suggestion engine like a ready-made node's.
+            iso_server:   { group: 'iso', label: 'Server stack',      name: 'Server Stack', w: 140, h: 160, fill: '#e2e8f0', stroke: '#64748b', library: 'infrastructure', subtypes: ['host'], props: { isoUnits: 3 }, desc: 'A stack of 1 to 8 server units, each with status lights and a drive slot. Choose the number of units in Properties; live status colours the lights.' },
+            iso_panel:    { group: 'iso', label: 'Data panel',        name: 'Data',         w: 144, h: 205, fill: '#ffffff', stroke: '#94a3b8', library: 'datastore', props: { isoRows: [{ text: 'Customer name', tone: 'safe' }, { text: 'Email address', tone: 'sensitive' }, { text: 'Card number', tone: 'sensitive' }, { text: 'Order history', tone: 'neutral' }] }, desc: 'A standing panel listing the data a component holds: 1 to 12 rows, each sensitive (red), safe (green) or neutral. Edit the rows in Properties; the name is the caption.' },
+            iso_screen:   { group: 'iso', label: 'Screen / terminal', name: 'Terminal',     w: 168, h: 215, fill: '#1e3a8a', stroke: '#475569', library: 'infrastructure', subtypes: ['workstation'], desc: 'A standing screen with lines of code: a client, console or endpoint.' },
+            iso_platform: { group: 'iso', label: 'Platform slab',     name: 'Platform',     w: 420, h: 280, fill: '#f8fafc', stroke: '#94a3b8', library: 'infrastructure', desc: 'A rounded base plate for a site, cluster or platform. It is drawn behind other shapes and carries the shapes standing on it when moved. It is a component, not a trust boundary.' },
         };
+        // ── Isometric data shapes (iso_*) ─────────────────────────────────────────
+        // Stack units, panel rows (text up to 60 characters, a tone each) and the tones; untrusted on import (normalizeIsoFields).
+        const ISO_TYPES = new Set(Object.keys(DIAGRAM_SHAPES).filter(t => DIAGRAM_SHAPES[t].group === 'iso'));
+        const ISO_LIMITS = { units: [1, 8], defaultUnits: 3, rows: 12, text: 60 };
+        const ISO_TONES = { sensitive: 'Sensitive', safe: 'Safe', neutral: 'Neutral' };
+        // Row colours on the white panel (the same on both canvas themes): fill, border, text.
+        const ISO_TONE_COLORS = { sensitive: ['#fee2e2', '#ef4444', '#991b1b'], safe: ['#dcfce7', '#22c55e', '#166534'], neutral: ['#f1f5f9', '#94a3b8', '#334155'] };
+        function isIsoType(t) { return ISO_TYPES.has(t); }
+        function isoUnitsOf(el) {
+            const n = Math.round(toNumber(el && el.isoUnits, ISO_LIMITS.defaultUnits));
+            return Math.min(ISO_LIMITS.units[1], Math.max(ISO_LIMITS.units[0], n));
+        }
+        /** A row's text: control characters become one space, at most ISO_LIMITS.text characters. */
+        function normalizeIsoRowText(v) { return Array.from(toText(v).slice(0, 1000).replace(/[\p{Cc}\u2028\u2029]+/gu, ' ')).slice(0, ISO_LIMITS.text).join(''); }
+        function normalizeIsoRow(r) {
+            if (!isPlainObject(r)) return null;
+            return { text: normalizeIsoRowText(r.text), tone: Object.prototype.hasOwnProperty.call(ISO_TONES, r.tone) ? r.tone : 'neutral' };
+        }
+        function isoRowsOf(el) { return Array.isArray(el && el.isoRows) ? el.isoRows.slice(0, ISO_LIMITS.rows).map(normalizeIsoRow).filter(Boolean) : []; }
+        /** Import: the stack count on server stacks, the rows on data panels; both dropped elsewhere. */
+        function normalizeIsoFields(el, raw) {
+            delete el.isoUnits; delete el.isoRows; delete el.isoLight;   // isoLight: the live colour of a drawn copy, never stored
+            if (el.type === 'iso_server') el.isoUnits = isoUnitsOf(raw);
+            if (el.type === 'iso_panel') el.isoRows = Array.isArray(raw.isoRows) ? isoRowsOf(raw) : [];
+        }
         // Palette preview fill: dark fills (the C4 blues and grey) are lightened to a pale tint, like the other palette icons.
         function paletteTint(hex) {
             const m = /^#([0-9a-f]{6})$/i.exec(toText(hex));
@@ -6717,7 +6780,7 @@ Orders DB,down,datastore,App,,,</pre></div>
         }
         const DIAGRAM_GROUPS = [['c4', 'C4 model'], ['uml', 'UML'], ['bpmn', 'BPMN'], ['erd', 'Entity-relationship'], ['mindmap', 'Mind map']];
         // Diagram shapes drawn behind every other shape (in model order among themselves) that carry the shapes inside them.
-        const DIAGRAM_BACKDROP_TYPES = new Set(['mm_boundary']);
+        const DIAGRAM_BACKDROP_TYPES = new Set(['mm_boundary', 'iso_platform']);
         // Multi-line text fields of the diagram shapes: [label, most characters, most lines, placeholder]. Untrusted on import.
         const DIAGRAM_TEXT_FIELDS = {
             c4Technology:  ['Technology', 120, 1, 'e.g. Node.js, PostgreSQL'],
@@ -8299,6 +8362,7 @@ Orders DB,down,datastore,App,,,</pre></div>
             // Diagram-shape text (C4 technology, class compartments, ERD rows): plain strings within their limits, or dropped.
             Object.keys(DIAGRAM_TEXT_FIELDS).forEach(k => { if (k in raw) { const v = normalizeDiagramText(raw[k], k); if (v === undefined) delete el[k]; else el[k] = v; } });
             if (!el.type.startsWith('fc_')) delete el.threeD;
+            normalizeIsoFields(el, raw);   // stack count and panel rows (isometric data shapes)
             // 3D height and stacked-layer settings: finite numbers clamped to their limits, on flowchart shapes only.
             Object.entries(FC3D_LIMITS).forEach(([k, [lo, hi]]) => { const v = typeof raw[k] === 'number' ? toNumber(raw[k], NaN) : NaN; if (Number.isFinite(v) && el.type.startsWith('fc_')) el[k] = Math.round(Math.min(hi, Math.max(lo, v))); else delete el[k]; });
             el.name = toText(raw.name);
@@ -10411,6 +10475,11 @@ Orders DB,down,datastore,App,,,</pre></div>
                         addPoint(el.x + w, el.y);
                         addPoint(el.x, el.y + h);
                         addPoint(el.x + w, el.y + h);
+                        if (isIsoType(el.type) && el.type !== 'iso_platform' && toText(el.name)) {   // the caption under the shape (renderIsoText): up to 2 lines
+                            const lines = this.wrapDiagramText(el.name, Math.max(w + 40, 120), 12).slice(0, 2), lw = Math.max(...lines.map(l => l.length)) * 12 * 0.62;
+                            addPoint(el.x + w / 2 - lw / 2, el.y + h + 8 + lines.length * 15);
+                            addPoint(el.x + w / 2 + lw / 2, el.y + h + 8 + lines.length * 15);
+                        }
                         if (el.type === 'mm_summary') {   // its name is drawn beside it (renderDiagramShapeText): from x + w + 8, up to 3 lines
                             const lines = this.wrapDiagramText(el.name, 160, 12).slice(0, 3);
                             if (lines.length) {
@@ -12015,6 +12084,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                 this.setupReadyNodes();
                 this.setupDataNodesSearch();
                 this.setupDiagramPalette();
+                this.setupIsoInspector();   // Properties: stack units, panel rows
                 this.setupNodeDisplayProps();
                 this.setupPaletteVisibility();
                 this.setupAttackPalette();
@@ -14565,6 +14635,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                 const look = this.liveLookFor(node), r = look && look.state === 'match' ? look.rule : null;
                 if (!r || (!r.fill && !r.stroke && !r.icon)) return node;
                 const v = Object.assign({}, node);
+                if (isIsoType(node.type)) { if (node.type === 'iso_server' && (r.fill || r.stroke)) v.isoLight = r.fill || r.stroke; return v; }   // own colours; the stack's lights show the status, the others the dot
                 if (isFcLikeType(node.type)) { if (r.fill) v.fcFillColor = r.fill; if (r.stroke) v.fcStrokeColor = r.stroke; return v; }
                 const iconLook = liveIconLook(node), display = iconLook ? 'icon' : nodeDisplay(node);   // a cloud stencil is drawn icon-only whatever its display
                 if (display === 'badge') { if (r.fill) v.badgeFill = r.fill; if (r.stroke) v.badgeStroke = r.stroke; if (r.fill) v.iconColor = liveInk(r.fill); }
@@ -14632,7 +14703,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                         fo.appendChild(i); g.appendChild(fo);
                     }
                     if (look.state === 'stale') g.appendChild(mk('rect', { class: 'live-status-stale', x: -5, y: -5, width: w + 10, height: h + 10, rx: 10, fill: 'none', stroke: '#9ca3af', 'stroke-width': 2, 'stroke-dasharray': '5 4', 'pointer-events': 'none' }));
-                    const colour = r ? (r.fill || r.stroke || '') : '', iconLook = liveIconLook(this.liveNodeView(el));
+                    const colour = r ? (r.fill || r.stroke || '') : '', iconLook = liveIconLook(this.liveNodeView(el)) || el.type === 'iso_server';   // the server stack: its lights take the colour
                     if (r && r.pulse && colour) {   // pulse (1.28): a glow in the rule's colour behind the item
                         const pad = 6, rx = iconLook || nodeDisplay(el) === 'badge' ? 18 : 10;
                         g.insertBefore(mk('rect', { class: `live-status-pulse tt-pulse-${r.pulseSpeed || 'normal'}`, x: -pad, y: -pad, width: w + 2 * pad, height: h + 2 * pad, rx, fill: colour, 'fill-opacity': 0.18, stroke: colour, 'stroke-width': 3, 'pointer-events': 'none' }), g.firstChild);
@@ -14658,7 +14729,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                                 icon.replaceWith(sil);
                             }
                         }
-                    } else g.appendChild(indicator(look, w - 4, h - 4));
+                    } else { const p = isIsoType(el.type) ? this.isoDotPoint(el, w, h) : { x: w - 4, y: h - 4 }; g.appendChild(indicator(look, p.x, p.y)); }
                     if (r && r.label) g.appendChild(label(r.label, r.fill || r.stroke || '#495057', w / 2, -12));
                 });
                 this.state.flows.forEach(f => {
@@ -15645,6 +15716,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                 const fixed = { process: 'Process', datastore: 'Data store', interactor: 'External entity', infrastructure: 'Infrastructure', custom_image: 'Image',
                     boundary: 'Trust zone', boundary_line: 'Trust boundary line', swimlane: 'Swimlane', step_activity: 'Step', textbox: 'Text box', headline: 'Headline', table: 'Table' };
                 let label = fixed[t];
+                if (!label && isIsoType(t)) label = DIAGRAM_SHAPES[t].label;
                 if (!label && isDiagramShape(t)) label = `${({ c4: 'C4', uml: 'UML', bpmn: 'BPMN', erd: 'ERD', mindmap: 'Mind map' })[DIAGRAM_SHAPES[t].group] || ''} ${DIAGRAM_SHAPES[t].label.toLowerCase()}`.trim();
                 if (!label) label = (FLOWCHART_DEFAULTS[t] || ATTACK_SHAPE_DEFAULTS[t] || LANE_CONTAINER_DEFAULTS[t] || {}).label || t;
                 return variant === '3d' ? `${label}, 3D` : label;
@@ -17323,7 +17395,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                     ...(type === 'swimlane' && { width: w, height: h, columns: ['Column 1', 'Column 2'], rows: ['Row 1', 'Row 2'] }),
                     ...(FLOWCHART_DEFAULTS[type] && { width: w, height: h, fcFillColor: FLOWCHART_DEFAULTS[type].fill, fcStrokeColor: FLOWCHART_DEFAULTS[type].stroke, fcStrokeWidth: 2 }),
                     ...(isAttackShapeType(type) && { width: w, height: h, fcFillColor: ATTACK_SHAPE_DEFAULTS[type].fill, fcStrokeColor: ATTACK_SHAPE_DEFAULTS[type].stroke, fcStrokeWidth: 2 }),
-                    ...(isDiagramShape(type) && DIAGRAM_SHAPES[type].props),   // default class compartments and ERD rows
+                    ...(isDiagramShape(type) && DIAGRAM_SHAPES[type].props && JSON.parse(JSON.stringify(DIAGRAM_SHAPES[type].props))),   // default class compartments, ERD rows, stack units and panel rows (copies: never shared)
                 };
                 if (TT_DECOR_TYPES.includes(type)) return this.ttElementDefaults(type);   // table and lane containers
                 return { name, width: w, height: h, props };
@@ -17422,7 +17494,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                 sel.replaceChildren();
                 [['Threat modelling', MODEL_NODE_TYPES], ['Flowchart', Object.fromEntries(Object.entries(FLOWCHART_DEFAULTS).filter(([k]) => !isDiagramShape(k)).map(([k, v]) => [k, v.label]))],
                     // A shape with threats is not offered the notation types (they have no threats); empty groups are left out.
-                    ...DIAGRAM_GROUPS.map(([g, title]) => [title, Object.fromEntries(Object.entries(DIAGRAM_SHAPES).filter(([k, v]) => v.group === g && !(isDiagramNotation(k) && this.nodeHasThreats(item.id))).map(([k, v]) => [k, v.label]))])].filter(([, types]) => Object.keys(types).length).forEach(([label, types]) => {
+                    ...[DIAGRAM_GROUPS[0], ['iso', 'Data nodes (3D)'], ...DIAGRAM_GROUPS.slice(1)].map(([g, title]) => [title, Object.fromEntries(Object.entries(DIAGRAM_SHAPES).filter(([k, v]) => v.group === g && !(isDiagramNotation(k) && this.nodeHasThreats(item.id))).map(([k, v]) => [k, v.label]))])].filter(([, types]) => Object.keys(types).length).forEach(([label, types]) => {
                     const g = document.createElement('optgroup'); g.label = label;
                     Object.entries(types).forEach(([value, text]) => g.appendChild(new Option(text, value)));
                     sel.appendChild(g);
@@ -17448,7 +17520,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                 const cx = el.x + (el.width || oldDef.width) / 2, cy = el.y + (el.height || oldDef.height) / 2;
                 const oldSec = el.secProps || {}, oldIcon = el.icon;
                 const customIcon = oldIcon && oldIcon !== oldDef.props.icon;
-                ['secProps', 'icon', 'iconColor', 'fcFillColor', 'fcStrokeColor', 'fcStrokeWidth', 'width', 'height', 'stencilTags'].forEach(k => delete el[k]);   // a new type: the stencil's kinds no longer apply
+                ['secProps', 'icon', 'iconColor', 'fcFillColor', 'fcStrokeColor', 'fcStrokeWidth', 'width', 'height', 'stencilTags', 'isoUnits', 'isoRows'].forEach(k => delete el[k]);   // a new type: the stencil's kinds no longer apply
                 Object.assign(el, JSON.parse(JSON.stringify(def.props)));
                 el.type = newType;
                 if (!['process', 'datastore', 'interactor'].includes(newType)) delete el.placedFrom;   // only types the Threat Modelling section places keep the origin
@@ -18554,6 +18626,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                     return out;
                 }
                 iconSubtypesFor(item.icon, item.type).forEach(t => out.add(t));
+                if (isDiagramShape(item.type)) (DIAGRAM_SHAPES[item.type].subtypes || []).forEach(t => out.add(t));   // isometric data shapes
                 (Array.isArray(item.stencilTags) ? item.stencilTags : []).forEach(t => { if (SUBTYPE_LABELS[t]) out.add(t); });
                 const text = `${toText(item.name)} ${toText(item.notes)}`;
                 NAME_SUBTYPES.forEach(([re, tag]) => { if (re.test(text)) out.add(tag); });
@@ -19294,8 +19367,14 @@ Orders DB,down,datastore,App,,,</pre></div>
                 out.push('## Components', '', '| Component | Type | Trust zone | Security properties | Notes |', '|---|---|---|---|---|');
                 this.modelComponents().forEach(e => {
                     const props = Object.entries(e.secProps || {}).filter(([, v]) => v === 'true').map(([k]) => k.replace(/([A-Z])/g, ' $1').toLowerCase()).join(', ');
-                    out.push(`| ${cell(e.name)} | ${e.type.replace(/_/g, ' ')} | ${cell((analysis.nodeZones.get(e.id) || []).map(z => z.name).join(', '))} | ${cell(props)} | ${cell(e.notes)} |`);
+                    out.push(`| ${cell(e.name)} | ${isIsoType(e.type) ? DIAGRAM_SHAPES[e.type].label : e.type.replace(/_/g, ' ')} | ${cell((analysis.nodeZones.get(e.id) || []).map(z => z.name).join(', '))} | ${cell(props)} | ${cell(e.notes)} |`);
                 });
+                // Data panels: their rows as text, with the tone in words (the colour alone would be lost in text).
+                const panels = s.elements.filter(e => e.type === 'iso_panel' && isoRowsOf(e).length);
+                if (panels.length) {
+                    out.push('', '### Data panels', '');
+                    panels.forEach(e => out.push(`- **${cell(e.name)}:** ${isoRowsOf(e).map(r => `${mdText(r.text) || '(empty)'} (${r.tone})`).join('; ')}`));
+                }
             }
 
             /**
@@ -20523,6 +20602,7 @@ Orders DB,down,datastore,App,,,</pre></div>
              */
             getFcAnchorPoints(type, w, h, threeD = false, el = null) {
                 if (isAttackShapeType(type)) return attackShapeAnchors(type, w, h);
+                if (isIsoType(type)) return this.isoAnchorPoints(type, w, h, el || { type });   // isometric data shapes: on the drawn outline
                 const a3d = this.fc3dAnchorPoints(type, w, h, threeD, el); if (a3d) return a3d;   // 3D shapes in the flat view
                 // Simplified: one center anchor per side for all fc_* shapes
                 if (type === 'fc_decision') {
@@ -20602,42 +20682,47 @@ Orders DB,down,datastore,App,,,</pre></div>
             // and attack items: a 28×20 outline preview (the shape renderer itself, ~1.8 px line, pale fill) and the label.
             setupDiagramPalette() {
                 const ns = 'http://www.w3.org/2000/svg';
+                const buildItem = (type, d, groupTitle) => {
+                    const wrap = document.createElement('div'); wrap.className = 'palette-item-container';
+                    const item = document.createElement('div');
+                    item.className = 'palette-item p-2 rounded bg-light d-flex align-items-center';
+                    item.id = `pal-dg-${type.replace(/_/g, '-')}`; item.dataset.type = type;
+                    item.setAttribute('tabindex', '0'); item.setAttribute('role', 'button'); item.setAttribute('draggable', 'true');
+                    item.setAttribute('aria-label', `Add ${d.label}`);
+                    const pw = 28, ph = 20, k = Math.min((pw - 2) / d.w, (ph - 2) / d.h);
+                    const svg = document.createElementNS(ns, 'svg');
+                    svg.setAttribute('width', pw); svg.setAttribute('height', ph); svg.setAttribute('aria-hidden', 'true');
+                    svg.setAttribute('class', 'me-3 flex-shrink-0');
+                    const g = document.createElementNS(ns, 'g');
+                    g.setAttribute('transform', `translate(${(pw - d.w * k) / 2}, ${(ph - d.h * k) / 2}) scale(${k})`);
+                    this.renderDiagramShapeSvg(g, type, d.w, d.h, paletteTint(d.fill), d.stroke, 1.8 / k, '', { type, ...(d.props || {}) }, true);
+                    svg.appendChild(g);
+                    const label = document.createElement('div'); label.className = 'fw-semibold small'; label.textContent = d.label;
+                    const labelWrap = document.createElement('div'); labelWrap.append(label);
+                    item.append(svg, labelWrap);
+                    item.addEventListener('click', (ev) => { if (ev.detail > 1) return; this.instantiateNewCanvasElementNode(type); });   // the 2nd click of a double-click adds nothing
+                    item.addEventListener('dragstart', (ev) => { ev.dataTransfer.setData('text/plain', type); ev.dataTransfer.effectAllowed = 'copy'; });
+                    const pop = document.createElement('div'); pop.className = 'palette-popover-panel';
+                    const title = document.createElement('div'); title.className = 'popover-header-title'; title.style.color = '#adb5bd';
+                    title.textContent = d.label;
+                    const sub = document.createElement('div'); sub.className = 'small fw-bold text-white-50 mb-1';
+                    sub.textContent = `${groupTitle}: ${d.library ? 'a model component (gets threats)' : 'diagram notation (no threats)'}`;
+                    const text = document.createElement('div'); text.className = 'small text-light opacity-75 mb-2'; text.textContent = d.desc;
+                    pop.append(title, sub, text);
+                    wrap.append(item, pop);
+                    return wrap;
+                };
                 DIAGRAM_GROUPS.forEach(([group, groupTitle]) => {
                     const box = document.getElementById(`palette-${group}`);
                     if (!box) return;
                     const grid = document.createElement('div'); grid.className = 'd-flex flex-column gap-1';
-                    Object.entries(DIAGRAM_SHAPES).filter(([, d]) => d.group === group).forEach(([type, d]) => {
-                        const wrap = document.createElement('div'); wrap.className = 'palette-item-container';
-                        const item = document.createElement('div');
-                        item.className = 'palette-item p-2 rounded bg-light d-flex align-items-center';
-                        item.id = `pal-dg-${type.replace(/_/g, '-')}`; item.dataset.type = type;
-                        item.setAttribute('tabindex', '0'); item.setAttribute('role', 'button'); item.setAttribute('draggable', 'true');
-                        item.setAttribute('aria-label', `Add ${d.label}`);
-                        const pw = 28, ph = 20, k = Math.min((pw - 2) / d.w, (ph - 2) / d.h);
-                        const svg = document.createElementNS(ns, 'svg');
-                        svg.setAttribute('width', pw); svg.setAttribute('height', ph); svg.setAttribute('aria-hidden', 'true');
-                        svg.setAttribute('class', 'me-3 flex-shrink-0');
-                        const g = document.createElementNS(ns, 'g');
-                        g.setAttribute('transform', `translate(${(pw - d.w * k) / 2}, ${(ph - d.h * k) / 2}) scale(${k})`);
-                        this.renderDiagramShapeSvg(g, type, d.w, d.h, paletteTint(d.fill), d.stroke, 1.8 / k, '', { type, ...(d.props || {}) }, true);
-                        svg.appendChild(g);
-                        const label = document.createElement('div'); label.className = 'fw-semibold small'; label.textContent = d.label;
-                        const labelWrap = document.createElement('div'); labelWrap.append(label);
-                        item.append(svg, labelWrap);
-                        item.addEventListener('click', (ev) => { if (ev.detail > 1) return; this.instantiateNewCanvasElementNode(type); });   // the 2nd click of a double-click adds nothing
-                        item.addEventListener('dragstart', (ev) => { ev.dataTransfer.setData('text/plain', type); ev.dataTransfer.effectAllowed = 'copy'; });
-                        const pop = document.createElement('div'); pop.className = 'palette-popover-panel';
-                        const title = document.createElement('div'); title.className = 'popover-header-title'; title.style.color = '#adb5bd';
-                        title.textContent = d.label;
-                        const sub = document.createElement('div'); sub.className = 'small fw-bold text-white-50 mb-1';
-                        sub.textContent = `${groupTitle}: ${d.library ? 'a model component (gets threats)' : 'diagram notation (no threats)'}`;
-                        const text = document.createElement('div'); text.className = 'small text-light opacity-75 mb-2'; text.textContent = d.desc;
-                        pop.append(title, sub, text);
-                        wrap.append(item, pop);
-                        grid.appendChild(wrap);
-                    });
+                    Object.entries(DIAGRAM_SHAPES).filter(([, d]) => d.group === group).forEach(([type, d]) => grid.appendChild(buildItem(type, d, groupTitle)));
                     box.appendChild(grid);
                 });
+                // Isometric data shapes: rows of Data Nodes & Icons itself (before the ready-made nodes), so the section's
+                // search and the section's visibility in view profiles cover them; no palette group of their own.
+                const ready = document.getElementById('palette-ready-nodes');
+                if (ready) Object.entries(DIAGRAM_SHAPES).filter(([, d]) => d.group === 'iso').forEach(([type, d]) => ready.before(buildItem(type, d, 'Data nodes (3D)')));
                 // Properties panel: the text fields, one undo step per committed edit.
                 Object.entries(DIAGRAM_TEXT_FIELDS).forEach(([key, spec]) => {
                     const input = document.getElementById(`props-dg-${key}`);
@@ -20655,6 +20740,112 @@ Orders DB,down,datastore,App,,,</pre></div>
                         this.logEvent('CHANGE', `Changed the ${spec[0].replace(/ \(.*$/, '').toLowerCase()} of "${node.name}"`);
                         this.renderSvgDiagramElements(); this.saveSessionToLocalStorage();
                     });
+                });
+            }
+
+            /** Properties: the stack count of a server stack or the rows editor of a data panel (DOM nodes, value and textContent only). */
+            renderIsoInspector(item) {
+                const box = document.getElementById('box-props-iso');
+                if (!box) return;
+                const on = !!item && (item.type === 'iso_server' || item.type === 'iso_panel');
+                box.classList.toggle('d-none', !on);
+                box.dataset.elementId = on ? item.id : '';
+                if (!on) return;
+                const ro = !!this.state.reviewMode, why = ro ? 'Review mode is on: the layout is frozen' : '';
+                document.getElementById('box-props-iso-units').classList.toggle('d-none', item.type !== 'iso_server');
+                document.getElementById('box-props-iso-rows').classList.toggle('d-none', item.type !== 'iso_panel');
+                if (item.type === 'iso_server') {
+                    const input = document.getElementById('props-iso-units');
+                    input.value = String(isoUnitsOf(item)); input.disabled = ro; input.title = why;
+                    return;
+                }
+                const rows = isoRowsOf(item), add = document.getElementById('props-iso-row-add');
+                document.getElementById('props-iso-rows').replaceChildren(...rows.map((row, i) => {
+                    const line = document.createElement('div'); line.className = 'iso-row-edit'; line.setAttribute('role', 'listitem');
+                    const text = document.createElement('input');
+                    text.type = 'text'; text.className = 'form-control form-control-sm shadow-none'; text.maxLength = ISO_LIMITS.text; text.value = row.text;
+                    text.placeholder = 'Row text'; text.autocomplete = 'off'; text.dataset.isoRowText = String(i); text.setAttribute('aria-label', `Row ${i + 1} text`);
+                    const tone = document.createElement('select');
+                    tone.className = 'form-select form-select-sm shadow-none'; tone.dataset.isoRowTone = String(i); tone.setAttribute('aria-label', `Row ${i + 1} tone`);
+                    Object.entries(ISO_TONES).forEach(([k, label]) => tone.appendChild(new Option(label, k)));
+                    tone.value = row.tone;
+                    const del = document.createElement('button');
+                    del.type = 'button'; del.className = 'btn btn-sm btn-outline-danger'; del.dataset.isoRowRemove = String(i);
+                    del.setAttribute('aria-label', `Remove row ${i + 1}`); del.title = ro ? why : `Remove row ${i + 1}`; del.disabled = ro || rows.length <= 1;
+                    const icon = document.createElement('i'); icon.className = 'bi bi-x-lg'; icon.setAttribute('aria-hidden', 'true'); del.appendChild(icon);
+                    line.append(text, tone, del);
+                    return line;
+                }));
+                add.disabled = ro || rows.length >= ISO_LIMITS.rows; add.title = ro ? why : rows.length >= ISO_LIMITS.rows ? `At most ${ISO_LIMITS.rows} rows` : '';
+            }
+
+            /** Binds the stack count and the rows editor once: one undo step per committed change; the shape's height follows
+             *  the count (its bottom stays put). Review mode blocks the count changes (the layout is frozen), not the row text. */
+            setupIsoInspector() {
+                const box = document.getElementById('box-props-iso');
+                if (!box) return;
+                const node = () => this.state.elements.find(e => e.id === box.dataset.elementId && isIsoType(e.type));
+                const commit = (el, msg, changes) => {
+                    const next = { ...el, ...changes }, count = (e) => e.type === 'iso_server' ? isoUnitsOf(e) : Math.max(1, isoRowsOf(e).length);
+                    if (count(next) !== count(el)) {
+                        const old = toNumber(el.height, DIAGRAM_SHAPES[el.type].h) || DIAGRAM_SHAPES[el.type].h, h = this.isoHeightFor(el, next);
+                        el.y = toNumber(el.y, 0) + old - h; el.height = h;
+                    }
+                    Object.assign(el, changes);
+                    this.logEvent('CHANGE', msg);
+                    this.renderSvgDiagramElements(); this.saveSessionToLocalStorage();
+                };
+                const units = document.getElementById('props-iso-units');
+                units.addEventListener('change', () => {
+                    const el = node();
+                    if (!el || el.type !== 'iso_server') return;
+                    const v = Math.round(Number(units.value));
+                    if (units.value === '' || !Number.isFinite(v) || this.blockedByReviewMode('change the number of units')) { this.renderIsoInspector(el); return; }
+                    const n = Math.min(ISO_LIMITS.units[1], Math.max(ISO_LIMITS.units[0], v));
+                    units.value = String(n);
+                    if (n !== isoUnitsOf(el)) commit(el, `Changed server stack "${el.name}" to ${n} unit${n === 1 ? '' : 's'}`, { isoUnits: n });
+                });
+                const list = document.getElementById('props-iso-rows');
+                const editRow = (target) => {
+                    const el = node();
+                    if (!el || el.type !== 'iso_panel') return;
+                    const rows = isoRowsOf(el);
+                    if (target.dataset.isoRowText !== undefined) {
+                        const i = Number(target.dataset.isoRowText), v = normalizeIsoRowText(target.value);
+                        if (!rows[i]) return;
+                        if (target.value !== v) target.value = v;
+                        if (rows[i].text === v) return;
+                        rows[i] = { ...rows[i], text: v };
+                        commit(el, `Changed row ${i + 1} of data panel "${el.name}"`, { isoRows: rows });
+                    } else if (target.dataset.isoRowTone !== undefined) {
+                        const i = Number(target.dataset.isoRowTone), v = Object.prototype.hasOwnProperty.call(ISO_TONES, target.value) ? target.value : 'neutral';
+                        if (!rows[i] || rows[i].tone === v) return;
+                        rows[i] = { ...rows[i], tone: v };
+                        commit(el, `Marked row ${i + 1} of data panel "${el.name}" as ${v}`, { isoRows: rows });
+                    }
+                };
+                list.addEventListener('change', (ev) => editRow(ev.target));
+                list.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.dataset.isoRowText !== undefined) { ev.preventDefault(); editRow(ev.target); } });
+                list.addEventListener('click', (ev) => {
+                    const btn = ev.target.closest && ev.target.closest('button[data-iso-row-remove]'), el = node();
+                    if (!btn || !el || el.type !== 'iso_panel' || this.blockedByReviewMode('remove panel rows')) return;
+                    const rows = isoRowsOf(el), i = Number(btn.dataset.isoRowRemove);
+                    if (rows.length <= 1 || !rows[i]) return;
+                    rows.splice(i, 1);
+                    commit(el, `Removed row ${i + 1} of data panel "${el.name}"`, { isoRows: rows });
+                    this.renderIsoInspector(el);
+                    const next = list.querySelector(`[data-iso-row-remove="${Math.min(i, rows.length - 1)}"]`);
+                    (next && !next.disabled ? next : document.getElementById('props-iso-row-add')).focus();
+                });
+                document.getElementById('props-iso-row-add').addEventListener('click', () => {
+                    const el = node();
+                    if (!el || el.type !== 'iso_panel' || this.blockedByReviewMode('add panel rows')) return;
+                    const rows = isoRowsOf(el);
+                    if (rows.length >= ISO_LIMITS.rows) return;
+                    rows.push({ text: '', tone: 'neutral' });
+                    commit(el, `Added a row to data panel "${el.name}"`, { isoRows: rows });
+                    this.renderIsoInspector(el);
+                    const input = list.querySelector(`[data-iso-row-text="${rows.length - 1}"]`); if (input) input.focus();
                 });
             }
 
@@ -20722,6 +20913,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                 };
                 const paint = { fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' };
                 const line = { fill: 'none', stroke, 'stroke-width': sw, 'stroke-linecap': 'round' };
+                if (isIsoType(type)) { this.renderIsoShape(grp, type, w, h, fill, stroke, sw, node, preview); g.appendChild(grp); return; }   // always 3D (own block)
                 const r = Math.min(w, h) / 2, cx = w / 2, cy = h / 2;
                 const page = (f) => {   // a page with its top-right corner folded
                     add('path', { d: `M0,0 H${w - f} L${w},${f} V${h} H0 Z`, ...paint }, 'page');
@@ -20807,6 +20999,7 @@ Orders DB,down,datastore,App,,,</pre></div>
 
             /** The name and other text of a diagram shape (SVG text nodes, textContent only). */
             renderDiagramShapeText(g, node, w, h, fill, stroke) {
+                if (isIsoType(node.type)) { this.renderIsoText(g, node, w, h, fill); return; }
                 const ns = 'http://www.w3.org/2000/svg', type = node.type, d = DIAGRAM_SHAPES[type];
                 const lum = (c) => { const v = /^#[0-9a-f]{6}$/i.test(c) ? c : '#ffffff'; return 0.299 * parseInt(v.slice(1, 3), 16) + 0.587 * parseInt(v.slice(3, 5), 16) + 0.114 * parseInt(v.slice(5, 7), 16); };
                 const text = (x, y, str, { size = 12, weight = '600', anchor = 'middle', on = fill, role = 'name', outside = false } = {}) => {
@@ -20888,6 +21081,225 @@ Orders DB,down,datastore,App,,,</pre></div>
                 // Use case, note, package, task: the name, wrapped, in the middle of the shape (below a package's tab).
                 const top = type === 'uml_package' ? Math.min(22, h * 0.2) : 0;
                 block(this.wrapDiagramText(name, w - (type === 'uml_usecase' ? 30 : 16), 12).map(l => [l, 12, '600', 'name']), top, h);
+            }
+
+            // ── Isometric data shapes (iso_*): geometry, drawing, text, anchors ─────────────
+            // Each shape is a small 3D model in its own units: x along its front, y into the depth, z up. Flat view: an
+            // isometric picture of the model fills the node's w × h box (x and y scaled separately, so a resize stretches it;
+            // the platform keeps a thin slab). Isometric views: the canvas wrapper already tilts the ground, so the model's
+            // footprint sits centred in the box (the platform: the whole box) and z goes screen-up (fc3dUp), like the 3D
+            // flowchart shapes. The front face (+y) is visible in all three views; it carries the lights, rows and screen.
+            isoNatural(type, el) {
+                if (type === 'iso_server') { const n = isoUnitsOf(el); return { A: 100, B: 64, C: n * 22 + (n - 1) * 6, n }; }
+                if (type === 'iso_panel') { const n = Math.max(1, isoRowsOf(el).length); return { A: 150, B: 16, C: 18 + 26 * n, n }; }
+                if (type === 'iso_screen') return { A: 150, B: 44, C: 118 };
+                return { A: 150, B: 100, C: 10 };
+            }
+            /** Height of the flat picture at the element's vertical scale with the count changed (keeps the units' and rows' proportions). */
+            isoHeightFor(el, nextEl) {
+                const nat = (e) => { const N = this.isoNatural(e.type, e); return (N.A + N.B) * 0.5 + N.C; };
+                const d = DIAGRAM_SHAPES[el.type], h = toNumber(el.height, d.h) || d.h;
+                return Math.max(20, Math.round(h * nat(nextEl) / nat(el)));
+            }
+            /** The projection of el's model into its w × h box for the current view: P(x, y, z) → {x, y} in the node's box. */
+            isoProjector(type, w, h, el) {
+                const N = this.isoNatural(type, el), view = this.fc3dView(), c = 0.8660254, s = 0.5;
+                let P, sc;
+                if (view === 'flat') {
+                    const sx = w / ((N.A + N.B) * c);
+                    let sy, sz;
+                    if (type === 'iso_platform') { const t = Math.min(22, Math.max(8, h * 0.075)); sz = t / N.C; sy = Math.max(0.05, (h - t) / ((N.A + N.B) * s)); }
+                    else { sy = h / ((N.A + N.B) * s + N.C); sz = sy; }
+                    P = (x, y, z) => ({ x: (x - y + N.B) * c * sx, y: (x + y) * s * sy + (N.C - z) * sz });
+                    sc = (v) => v;   // flat canvas: model = screen
+                } else {
+                    const u = this.fc3dUp(view);
+                    let kx, ky, kz, ox = 0, oy = 0;
+                    if (type === 'iso_platform') { kx = w / N.A; ky = h / N.B; kz = Math.min(22, Math.max(8, Math.min(w, h) * 0.06)) / N.C; }
+                    else { kx = ky = kz = Math.min(w / ((N.A + N.B) * c), w / N.A, h / N.B); ox = (w - N.A * kx) / 2; oy = (h - N.B * ky) / 2; }
+                    P = (x, y, z) => ({ x: ox + x * kx + z * kz * u.x, y: oy + y * ky + z * kz * u.y });
+                    sc = (v) => this.fc3dScreen(view, v);
+                }
+                const o = P(0, 0, 0);
+                const dir = (dx, dy, dz) => { const p = P(dx, dy, dz); return { x: p.x - o.x, y: p.y - o.y }; };
+                const len = (v) => { const q = sc(v); return Math.hypot(q.x, q.y) || 1; };
+                return { N, view, P, dir, sc, len };
+            }
+            /** The model's main body and, for the screen, its base: [x0, y0, z0, a, b, c, corner radius]. */
+            isoBodies(type, N) {
+                if (type === 'iso_screen') return { body: [0, 15, 16, 150, 14, 102, 6], base: [45, 2, 0, 60, 40, 6, 6] };
+                const r = type === 'iso_platform' ? Math.min(N.A, N.B) * 0.12 : type === 'iso_panel' ? 6 : 7;
+                const b = [0, 0, 0, N.A, N.B, N.C, r];
+                return { body: b, base: b };
+            }
+            /** Connector anchors: flat, on the picture's outline (rounded corners at their 45° points); isometric, on the footprint. */
+            isoAnchorPoints(type, w, h, el) {
+                const pr = this.isoProjector(type, w, h, el), { N, P } = pr;
+                const pt = (id, p) => { const q = P(p[0], p[1], p[2]); return { id, cx: Math.round(q.x * 100) / 100, cy: Math.round(q.y * 100) / 100 }; };
+                if (pr.view !== 'flat') return [pt('top', [N.A / 2, 0, 0]), pt('bottom', [N.A / 2, N.B, 0]), pt('left', [0, N.B / 2, 0]), pt('right', [N.A, N.B / 2, 0])];
+                const { body, base } = this.isoBodies(type, N), k = 1 - Math.SQRT1_2;
+                const [x0, y0, z0, a, b, c, r] = body, [bx, by, bz, ba, bb, , br] = base;
+                return [pt('top', [x0 + r * k, y0 + r * k, z0 + c]), pt('bottom', [bx + ba - br * k, by + bb - br * k, bz]),
+                    pt('left', [x0 + r * k, y0 + b - r * k, z0 + c / 2]), pt('right', [x0 + a - r * k, y0 + r * k, z0 + c / 2])];
+            }
+            /** Where the live status dot goes: at the foot of the right-hand side. */
+            isoDotPoint(el, w, h) {
+                const pr = this.isoProjector(el.type, w, h, el), q = pr.P(pr.N.A, pr.N.B / 2, 0);
+                return { x: Math.min(w - 4, q.x), y: Math.min(h - 4, q.y) };
+            }
+
+            /** Draws an isometric data shape into grp (preview: the small palette icon, no text). */
+            renderIsoShape(grp, type, w, h, fill, stroke, sw, node, preview) {
+                const ns = 'http://www.w3.org/2000/svg', el = node || { type };
+                const pr = this.isoProjector(type, w, h, el), { N, P, dir, len } = pr;
+                const r2 = (v) => Math.round(v * 100) / 100;
+                const pstr = (pts) => pts.map(p => `${r2(p.x)},${r2(p.y)}`).join(' ');
+                const mk = (parent, tag, attrs) => { const e = document.createElementNS(ns, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); parent.appendChild(e); return e; };
+                const area = (q) => q.reduce((acc, p, i) => { const n = q[(i + 1) % q.length]; return acc + p.x * n.y - n.x * p.y; }, 0);
+                // Which way a visible wall winds: the +y wall (the front) is visible in every view.
+                const front = Math.sign(area([P(1, 1, 0), P(0, 1, 0), P(0, 1, 1), P(1, 1, 1)])) || 1;
+                const swOut = Math.max(0.6, sw * 0.75);
+                const top = fill, left = this.fc3dShade(fill, 0.08), right = this.fc3dShade(fill, 0.2);
+                /** A ground outline: a rounded rectangle, 4 segments per corner (so the 45° point is a vertex). */
+                const rounded = (x0, y0, a, b, r) => {
+                    r = Math.max(0, Math.min(r, a / 2, b / 2));
+                    const pts = [], seg = r > 0 ? 4 : 1;
+                    [[x0 + r, y0 + r, Math.PI], [x0 + a - r, y0 + r, Math.PI * 1.5], [x0 + a - r, y0 + b - r, 0], [x0 + r, y0 + b - r, Math.PI * 0.5]].forEach(([cx, cy, a0]) => {
+                        for (let i = 0; i <= seg; i++) { const t = a0 + (Math.PI / 2) * i / seg; pts.push({ x: cx + r * Math.cos(t), y: cy + r * Math.sin(t) }); }
+                    });
+                    return pts.filter((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.hypot(p.x - q.x, p.y - q.y) > 1e-6; });
+                };
+                /** A rounded box standing on z0: the visible side walls in two shades (left / right on screen), the top, the outline. */
+                const box = (parent, [x0, y0, z0, a, b, c, r], cols = [top, left, right]) => {
+                    const pts = rounded(x0, y0, a, b, r), n = pts.length, cx = x0 + a / 2, cy = y0 + b / 2;
+                    const walls = pts.map((p, i) => {
+                        const q = pts[(i + 1) % n];
+                        let nx = q.y - p.y, ny = p.x - q.x;
+                        if (nx * (p.x + q.x - 2 * cx) + ny * (p.y + q.y - 2 * cy) < 0) { nx = -nx; ny = -ny; }
+                        const quad = [P(p.x, p.y, z0), P(q.x, q.y, z0), P(q.x, q.y, z0 + c), P(p.x, p.y, z0 + c)];
+                        return { p, q, vis: area(quad) * front > 1e-9, right: pr.sc(dir(nx, ny, 0)).x > 0 };
+                    });
+                    const start = walls.findIndex((wl, i) => wl.vis && !walls[(i + n - 1) % n].vis);
+                    const chains = [];
+                    if (start >= 0) {
+                        for (let i = 0, k = start; i < n && walls[k].vis; i++, k = (k + 1) % n) {
+                            const last = chains[chains.length - 1];
+                            if (!last || last.right !== walls[k].right) chains.push({ right: walls[k].right, pts: [walls[k].p, walls[k].q] });
+                            else last.pts.push(walls[k].q);
+                        }
+                    }
+                    chains.forEach(ch => {
+                        const col = ch.right ? cols[2] : cols[1];
+                        mk(parent, 'polygon', { points: pstr([...ch.pts.map(p => P(p.x, p.y, z0)), ...ch.pts.slice().reverse().map(p => P(p.x, p.y, z0 + c))]), fill: col, stroke: col, 'stroke-width': 0.5, 'stroke-linejoin': 'round', 'data-iso-part': 'side' });
+                    });
+                    mk(parent, 'polygon', { points: pstr(pts.map(p => P(p.x, p.y, z0 + c))), fill: cols[0], stroke, 'stroke-width': swOut, 'stroke-linejoin': 'round', 'data-iso-part': 'top' });
+                    if (chains.length) {
+                        const all = chains.flatMap((ch, i) => (i ? ch.pts.slice(1) : ch.pts)), a0 = all[0], a1 = all[all.length - 1];
+                        const t0 = P(a0.x, a0.y, z0 + c), t1 = P(a1.x, a1.y, z0 + c);
+                        const d = `M${r2(t0.x)},${r2(t0.y)} L${all.map(p => { const q = P(p.x, p.y, z0); return `${r2(q.x)},${r2(q.y)}`; }).join(' L')} L${r2(t1.x)},${r2(t1.y)}`;
+                        mk(parent, 'path', { d, fill: 'none', stroke, 'stroke-width': swOut, 'stroke-linejoin': 'round', 'pointer-events': 'none', 'data-iso-part': 'outline' });
+                    }
+                };
+                /** A group drawn on the plane y = yf: its own x (along the shape) and v (down from z = zTop) in model units. */
+                const face = (parent, x0, yf, zTop) => {
+                    const o = P(x0, yf, zTop), u = dir(1, 0, 0), v = dir(0, 0, -1);
+                    return mk(parent, 'g', { transform: `matrix(${[u.x, u.y, v.x, v.y, o.x, o.y].map(r2).join(' ')})` });
+                };
+                /** A text element upright on the plane y = yf (or lying on z = zf when onTop), not stretched: size in screen pixels. */
+                const faceText = (parent, x, yOrZ, zOrY, size, str, attrs, onTop = false) => {
+                    const o = onTop ? P(x, zOrY, yOrZ) : P(x, yOrZ, zOrY), u = dir(1, 0, 0), v = onTop ? dir(0, 1, 0) : dir(0, 0, -1);
+                    const lu = len(u), lv = len(v);
+                    const t = mk(parent, 'text', { transform: `matrix(${[u.x / lu, u.y / lu, v.x / lv, v.y / lv, o.x, o.y].map(v2 => Math.round(v2 * 10000) / 10000).join(' ')})`, x: 0, y: 0,
+                        'font-size': `${r2(size)}px`, 'font-family': 'Inter, system-ui, sans-serif', 'dominant-baseline': 'middle', 'pointer-events': 'none', ...attrs });
+                    t.textContent = str;
+                    return t;
+                };
+                const faceScale = (onTop = false) => Math.min(len(dir(1, 0, 0)), len(onTop ? dir(0, 1, 0) : dir(0, 0, -1)));
+                const thin = { 'vector-effect': 'non-scaling-stroke' };
+
+                if (type === 'iso_server') {
+                    const t = 22, gap = 6, lit = safeColor(node && node.isoLight, '') || '#1e293b';
+                    for (let k = 0; k < N.n; k++) {   // the bottom unit first: the one above covers its top
+                        const z0 = k * (t + gap), unit = mk(grp, 'g', { 'data-iso-part': 'unit' });
+                        box(unit, [0, 0, z0, N.A, N.B, t, 7]);
+                        const f = face(unit, 0, N.B, z0 + t);
+                        mk(f, 'rect', { x: 10, y: 4, width: N.A - 20, height: t - 8, rx: 3, fill: '#dbeafe', stroke: '#93c5fd', 'stroke-width': 1, ...thin, 'data-iso-part': 'band' });
+                        [20, 31].forEach(cx => mk(f, 'circle', { cx, cy: t / 2, r: 3.3, fill: lit, stroke: '#0f172a', 'stroke-width': 0.6, ...thin, 'data-iso-part': 'light' }));
+                        mk(f, 'rect', { x: N.A - 38, y: t / 2 - 2.2, width: 24, height: 4.4, rx: 2.2, fill: '#22c55e', 'data-iso-part': 'slot' });
+                    }
+                } else if (type === 'iso_panel') {
+                    box(grp, [0, 0, 0, N.A, N.B, N.C, 6]);
+                    const rows = isoRowsOf(el), f = face(grp, 0, N.B, N.C), fs = Math.max(5, Math.min(20, 10 * faceScale())), su = len(dir(1, 0, 0));
+                    rows.forEach((row, i) => {
+                        const y = 12 + i * 26, c = ISO_TONE_COLORS[row.tone] || ISO_TONE_COLORS.neutral;
+                        mk(f, 'rect', { x: 12, y, width: N.A - 24, height: 20, rx: 5, fill: c[0], stroke: c[1], 'stroke-width': 1.2, ...thin, 'data-iso-part': 'row', 'data-tone': row.tone });
+                        if (preview) return;
+                        const mark = row.tone === 'sensitive' ? '!' : row.tone === 'safe' ? '✓' : '';
+                        const cls = `iso-row-text iso-tone-${row.tone}`;
+                        if (row.text) faceText(grp, 20, N.B, N.C - y - 10, fs, this.fitDiagramText(row.text, (N.A - 24 - 16 - (mark ? 12 : 0)) * su, fs), { fill: c[2], 'font-weight': '600', class: cls, 'data-iso-part': 'row-text' });
+                        if (mark) faceText(grp, N.A - 22, N.B, N.C - y - 10, fs, mark, { fill: c[2], 'font-weight': '700', 'text-anchor': 'middle', class: cls, 'data-iso-part': 'row-mark' });
+                    });
+                } else if (type === 'iso_screen') {
+                    const { body, base } = this.isoBodies(type, N), dark = this.fc3dShade(fill, 0.25);
+                    box(grp, base, [this.fc3dShade(fill, 0.05, 0.25), this.fc3dShade(fill, 0.15, 0.1), this.fc3dShade(fill, 0.3, 0.05)]);
+                    box(grp, [69, 19, 6, 12, 6, 12, 2], [dark, dark, this.fc3dShade(fill, 0.4)]);
+                    box(grp, body);
+                    const f = face(grp, 0, body[1] + body[4], body[2] + body[5]);
+                    mk(f, 'rect', { x: 7, y: 7, width: body[3] - 14, height: body[5] - 14, rx: 4, fill: this.fc3dShade(fill, 0.55), stroke: this.fc3dShade(fill, 0.1, 0.3), 'stroke-width': 1, ...thin, 'data-iso-part': 'display' });
+                    // Code-like lines: [indent, [[length, colour], …]], one path per colour (a small DOM).
+                    const COLS = ['#60a5fa', '#34d399', '#f472b6', '#e2e8f0', '#fbbf24'];
+                    const LINES = [[0, [[18, 0], [30, 3]]], [1, [[22, 1], [16, 3], [26, 4]]], [2, [[34, 2], [20, 3]]], [2, [[14, 0], [40, 3]]], [1, [[26, 1], [12, 4]]], [0, [[16, 2], [28, 3], [10, 0]]], [0, [[20, 1]]]];
+                    const d = COLS.map(() => '');
+                    LINES.forEach(([indent, segs], j) => {
+                        let x = 18 + indent * 10;
+                        const y = 19 + j * 11;
+                        segs.forEach(([l, ci]) => { d[ci] += `M${x},${y} h${l} `; x += l + 7; });
+                    });
+                    d.forEach((path, ci) => { if (path) mk(f, 'path', { d: path.trim(), fill: 'none', stroke: COLS[ci], 'stroke-width': 4.5, 'stroke-linecap': 'round', 'data-iso-part': 'code' }); });
+                } else {   // iso_platform
+                    const { body } = this.isoBodies(type, N);
+                    box(grp, body);
+                    const inset = 9, [, , , a, b, c, r] = body;
+                    mk(grp, 'polygon', { points: pstr(rounded(inset, inset, a - 2 * inset, b - 2 * inset, Math.max(0, r - inset / 2)).map(p => P(p.x, p.y, c))), fill: 'none', stroke: this.fc3dShade(fill, 0.12), 'stroke-width': 1, 'stroke-dasharray': '6 5', 'pointer-events': 'none', 'data-iso-part': 'inset' });
+                }
+                if (type === 'iso_platform' && !preview) this.isoFaceText = { faceText, faceScale, N };   // the platform's name (renderIsoText, called right after)
+            }
+
+            /** The name of an isometric data shape: under it (stack, panel, screen) or on the platform's top near its front edge. */
+            renderIsoText(g, node, w, h, fill) {
+                const ns = 'http://www.w3.org/2000/svg', name = toText(node.name);
+                if (!name) return;
+                if (node.type === 'iso_platform') {
+                    const ft = this.isoFaceText; this.isoFaceText = null;
+                    if (!ft) return;
+                    const lum = (cv) => { const v = /^#[0-9a-f]{6}$/i.test(cv) ? cv : '#ffffff'; return 0.299 * parseInt(v.slice(1, 3), 16) + 0.587 * parseInt(v.slice(3, 5), 16) + 0.114 * parseInt(v.slice(5, 7), 16); };
+                    const dark = lum(fill) < 150, size = Math.max(9, Math.min(18, 13 * ft.faceScale(true)));
+                    const t = ft.faceText(g, 16, ft.N.C, ft.N.B - 13, size, this.fitDiagramText(name, ft.N.A * 0.8 * ft.faceScale(true), size),
+                        { fill: dark ? '#f8fafc' : '#334155', 'font-weight': '700', class: 'fc-shape-label', 'data-dg-text': 'name' }, true);
+                    if (dark) t.setAttribute('data-dark-fill', 'true');
+                    return;
+                }
+                // Flat: under the box. Isometric: just in front of the footprint (the box is the flat picture's, much taller).
+                const pr = this.isoProjector(node.type, w, h, node), y0 = pr.view === 'flat' ? h + 14 : pr.P(pr.N.A / 2, pr.N.B, 0).y + 16;
+                const lines = this.wrapDiagramText(name, Math.max(w + 40, 120), 12).slice(0, 2);
+                // A soft backdrop in the canvas colour keeps the caption readable over a platform or any other shape.
+                let tw = Math.max(...lines.map(l => l.length)) * 7;
+                try {
+                    this.fc3dMeasure = this.fc3dMeasure || document.createElement('canvas').getContext('2d');
+                    this.fc3dMeasure.font = '600 12px Inter, system-ui, sans-serif';
+                    tw = Math.max(...lines.map(l => this.fc3dMeasure.measureText(l).width));
+                } catch { /* keep the estimate */ }
+                const bg = document.createElementNS(ns, 'rect'), dark = this.canvasTheme === 'dark';
+                [['x', Math.round((w / 2 - tw / 2 - 6) * 100) / 100], ['y', y0 - 9], ['width', Math.round((tw + 12) * 100) / 100], ['height', lines.length * 15 + 3], ['rx', 7],
+                    ['fill', dark ? 'rgba(15,23,42,0.62)' : 'rgba(255,255,255,0.78)'], ['pointer-events', 'none'], ['data-iso-part', 'caption-bg']].forEach(([k, v]) => bg.setAttribute(k, v));
+                g.appendChild(bg);
+                lines.forEach((l, i) => {
+                    const t = document.createElementNS(ns, 'text');
+                    [['x', w / 2], ['y', y0 + i * 15], ['text-anchor', 'middle'], ['dominant-baseline', 'middle'], ['font-size', '12px'], ['font-weight', '600'],
+                        ['font-family', 'Inter, system-ui, sans-serif'], ['pointer-events', 'none'], ['data-dg-text', 'outside'], ['class', 'dg-outside-label'], ['fill', node.isDisabled ? '#6c757d' : '#212529']].forEach(([k, v]) => t.setAttribute(k, v));
+                    t.textContent = l;
+                    g.appendChild(t);
+                });
             }
 
             renderFlowchartShapeSvg(g, type, w, h, fill, stroke, sw, isSelected, node = null, threeD = false) {
@@ -21541,6 +21953,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                 boxIds.forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('d-none'); });
                 document.getElementById('box-props-attack').classList.add('d-none');   // attack-tree fields (renderAttackShapeProps)
                 document.getElementById('box-props-diagram').classList.add('d-none');
+                document.getElementById('box-props-iso').classList.add('d-none');   // isometric data shapes (renderIsoInspector)
 
                 const textContentInput = document.getElementById('props-input-text-content');
                 if (textContentInput) textContentInput.disabled = false;
@@ -21583,6 +21996,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                     document.getElementById('box-props-flowchart').classList.remove('d-none');
                     if (isAttackShapeType(targetItem.type)) this.renderAttackShapeProps(targetItem);
                     this.renderDiagramFieldsInspector(targetItem);   // C4 / class / ERD text fields
+                    this.renderIsoInspector(targetItem);   // stack units, panel rows
                     document.getElementById('box-props-zdepth').classList.remove('d-none');
                     // Populate label
                     const fcLabel = document.getElementById('props-fc-label');

@@ -16,6 +16,7 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 
 *   **Interactive architecture canvas**: drag and drop processes, data stores, external entities, trust zones and trust boundary lines, infrastructure nodes, steps, text, flowchart shapes, swimlanes and your own images, align or space out a selection evenly, organise shapes on layers you can hide or lock, split big models over pages with drill-down links, copy a shape's look with a format painter, see line jumps where flows cross, find your way around big diagrams with a minimap, and use about 5,500 icons: devices and security symbols, security and DevOps brands, tech and OS logos, official AWS, Azure, Microsoft Entra, Google Cloud and Kubernetes icons, Open Security Architecture icons (people, black and white hats, servers, firewalls, DevSecOps), Tabler and IBM Carbon network, security and infrastructure symbols, Red Hat icons, colour SaaS and developer logos and Font Awesome brands (see [their terms](vendor/stencils/README.md)). More than 200 icons (servers, code, web, infrastructure, databases, security, people). Change any node's type from **Properties** (for example process → data store, or rectangle → decision) without losing its name, flows or threats.
 *   **Attack trees, C4, UML, BPMN and ERD**: attack-tree and attack-flow shapes (ATT&CK tactics and techniques), ready-made security and platform nodes, and shapes for architecture and process diagrams; hide any palette section in Settings
+*   **3D data shapes**: server stacks (1–8 units), data panels with sensitive and safe rows, screens and platform slabs, drawn in isometric 3D and modelled as real components ([details](#3d-data-shapes-server-stacks-data-panels-screens-and-platforms))
 *   **Help guide**: a searchable manual in the app (☰ → Help, F1) with illustrations and screenshots
 *   **Build from status file**: turn a CSV, Google Sheet or JSON list of servers into a diagram that stays coloured by its status
 *   **Live status and traffic**: colour shapes and lines from a Google Sheet, a JSON feed or browser checks (web address, reachability, DNS) with your own rules, and animate traffic along data flows
@@ -299,6 +300,20 @@ The **Attack Paths & Trees** palette section follows MITRE Attack Flow and attac
 - **Threat actor** and **Crown jewel** are ordinary components (an external entity and a data store). Tick **Crown jewel** in the data store's Properties to make it a target; Insights → **Attack paths** then finds routes from threat actors to it.
 - **Entry point, Attack step, Asset / target, Condition, AND gate, OR gate, Goal, Countermeasure** and **Choke point** are diagram shapes. Connect them with flows to draw an attack tree (goal at the top, gates below) or an attack flow (steps left to right). An attack step takes an ATT&CK tactic and an optional technique ID (`T1566` or `T1566.001`), shown on the shape; a condition can be marked success or fail.
 - These shapes and the links between them get no STRIDE threats and are never data-flow steps in attack paths.
+
+### 3D data shapes: server stacks, data panels, screens and platforms
+
+**Data Nodes & Icons** has four shapes in the style of isometric infrastructure drawings. They are always drawn in 3D (in the flat view as well; in the isometric views they stand up) and they are real components, so they get threats, suggestions and status checks:
+
+| Shape | Threat library (recognised as) | Settings in Properties (default) | Status check |
+|---|---|---|---|
+| **Server stack** | Infrastructure (server / host) | *Units in the stack*, 1–8 (3); the shape grows or shrinks with them | The units' lights take the status colour (no dot); the status text is the shape's tooltip |
+| **Data panel** | Data store | 1–12 rows (4 examples), each with a text of up to 60 characters and a tone: *Sensitive* (red, !), *Safe* (green, ✓) or *Neutral*; the name is the caption | Dot |
+| **Screen / terminal** | Infrastructure (workstation) | – | Dot |
+| **Platform slab** | Infrastructure | – | Dot |
+
+- The **platform** is drawn behind other shapes and carries the shapes standing on it when you move it with the mouse or the arrow keys. It is not a trust boundary: use a trust zone for that.
+- Colours, the line width, resizing, locking, groups, copy and paste work as for the other shapes. The Markdown report lists each panel's rows as text, with the tone in words; Mermaid shows the shapes as plain nodes.
 
 ### Reviewing a model
 
