@@ -4,7 +4,7 @@
 
 Threat Tiger is a single HTML file plus a few local assets. It needs no installation, no database and no internet connection, and it never sends your data anywhere: your architecture and threat assessments stay in your browser and in the files you export.
 
-**Current version: 1.29.0** (also shown in the app under Help & License). See [What's new](#whats-new-) and the [changelog](CHANGELOG.md).
+**Current version: 1.29.1** (also shown in the app under Help & License). See [What's new](#whats-new-) and the [changelog](CHANGELOG.md).
 
 A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tiger.html](https://jozeta.github.io/threat-tiger/threat-tiger.html)
 
@@ -61,6 +61,9 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 ---
 
 ## What's new 🆕
+
+**1.29.1**
+*   **3D data shapes:** turn any of them left or right (*Facing* in Properties); adding units to a server stack or rows to a data panel no longer moves it backwards; a lighter screen.
 
 **1.29.0**
 *   **3D data shapes:** a server stack (1 to 8 units), a data panel with labelled rows marked sensitive, safe or neutral (1 to 12 rows), a screen and a platform that carries the shapes on it, in Data Nodes & Icons. They are threat-model components, drawn in 3D in every view; live status colours the server stack's lights.

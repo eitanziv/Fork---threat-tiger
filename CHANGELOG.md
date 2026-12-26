@@ -5,6 +5,20 @@ Finding IDs (SEC-001, BUG-002, …) refer to the November 2026 audit report.
 
 ## Unreleased
 
+## 1.29.1
+
+### Added
+
+*   **Facing for the 3D data shapes:** a server stack, data panel, screen or platform can face left (the default) or right, set in Properties. The text stays readable, and anchors, the status dot and the caption follow. Left and Right mean the screen direction in every view, so in the NW isometric view the default now faces the other way than in 1.29.0.
+
+### Changed
+
+*   **Lighter screen:** the screen's default colour is a steel blue instead of dark navy; screens with the old default are updated, colours you chose are kept.
+
+### Fixed
+
+*   **Adding units or rows no longer moves the shape backwards** in the isometric views: the base stays where it is and the shape only grows taller. Zoom to fit now includes the top of tall stacks.
+
 ## 1.29.0
 
 ### Added
