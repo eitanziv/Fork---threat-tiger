@@ -91,3 +91,22 @@ test('Align left with a selected cloud: a selected topic already at the edge is 
   const p = await page.evaluate(() => { app.state.selectedElementIds = ['cloud', 't']; app.alignSelection('left'); return Object.fromEntries(app.state.elements.map((e) => [e.id, e.x])); });
   expect(p).toEqual({ cloud: 60, t: 60 });
 });
+
+test('arrow keys after a mouse drag or a Properties edit within the same burst find the cloud\'s contents again', async ({ page }) => {
+  await openApp(page, { session: model([
+    { id: 'cloud', type: 'mm_boundary', name: 'C', x: 100, y: 100, width: 420, height: 280, pageId: 'p1' },
+    P('inside', 200, 200),
+    P('other', 900, 200),
+  ]) });
+  await selectAndFocus(page, ['cloud']);
+  await page.keyboard.press('ArrowRight');   // starts a burst: carries 'inside'
+  // Within 600 ms the cloud is moved some other way (as a mouse drag or an X/Y edit does) onto 'other'.
+  await page.evaluate(() => { const c = app.state.elements.find((e) => e.id === 'cloud'); c.x = 800; app.refreshAppViewVisualWorkspace(); app.dom.svg.focus(); });
+  const before = await pos(page);
+  await page.keyboard.press('ArrowDown');
+  const after = await pos(page);
+  const dy = after.cloud[1] - before.cloud[1];
+  expect(dy).toBeGreaterThan(0);
+  expect(after.other).toEqual([before.other[0], before.other[1] + dy]);   // now inside: carried
+  expect(after.inside).toEqual(before.inside);                            // no longer inside: left behind
+});
