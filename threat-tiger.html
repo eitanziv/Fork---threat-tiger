@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Threat Tiger - Threat Modeling With A Bite</title>
     <!-- Content-Security-Policy: the script hash is maintained by `npm run sync` (checked by tests/sync.spec.js). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+V8081Fx2yNvQ86x+Wu09RXVUxhOJoA+CZ9Kfsigi6Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FB+cXJ3sHWSEspyueJuIel4O9g4BWVe+9gfWVmjwK8w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- All assets are local (vendor/), so the app works offline. Versions are listed in vendor/README.md. -->
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -1660,7 +1660,8 @@
         .iso-row-edit .form-select { flex: 0 0 6.6rem; width: 6.6rem; padding-right: 1.6rem; }
         .iso-row-edit .btn { flex: 0 0 auto; min-width: 2.25rem; }
         .iso-units-input { max-width: 6rem; }
-        @media (pointer: coarse) { .iso-row-edit .form-control, .iso-row-edit .form-select, .iso-row-edit .btn, .iso-row-add, .iso-units-input { min-height: 44px; } .iso-row-edit .btn { min-width: 44px; } }
+        .iso-facing .btn { flex: 1 1 0; }
+        @media (pointer: coarse) { .iso-row-edit .form-control, .iso-row-edit .form-select, .iso-row-edit .btn, .iso-row-add, .iso-units-input, .iso-facing .btn { min-height: 44px; } .iso-row-edit .btn { min-width: 44px; } }
         /* Attack-tree tag line (tactic · technique, outcome) keeps its colour on the pale fill in dark mode */
         .dark-theme-canvas text.at-shape-tag { fill: #7f1d1d !important; }
         .dark-theme-canvas text.at-shape-tag.at-tone-success { fill: #166534 !important; }
@@ -3881,9 +3882,16 @@
                                     <textarea class="form-control form-control-sm shadow-none font-monospace" id="props-dg-erdRows" rows="4"></textarea></div>
                             </div>
 
-                            <!-- Isometric data shapes: units of a server stack, rows of a data panel (renderIsoInspector) -->
+                            <!-- Isometric data shapes: facing, units of a server stack, rows of a data panel (renderIsoInspector) -->
                             <div id="box-props-iso" class="card card-body p-2 bg-light border d-none">
                                 <h6 class="small fw-bold text-dark border-bottom pb-1 mb-2"><i class="bi bi-box me-1 text-primary" aria-hidden="true"></i>3D Data Shape</h6>
+                                <div class="mb-2" id="box-props-iso-facing" role="group" aria-labelledby="props-iso-facing-lbl">
+                                    <div class="extra-small text-muted fw-bold mb-1" id="props-iso-facing-lbl">Facing</div>
+                                    <div class="btn-group btn-group-sm w-100 iso-facing">
+                                        <button type="button" class="btn btn-outline-primary active" data-iso-facing="left" aria-pressed="true"><i class="bi bi-arrow-down-left me-1" aria-hidden="true"></i>Left</button>
+                                        <button type="button" class="btn btn-outline-primary" data-iso-facing="right" aria-pressed="false">Right<i class="bi bi-arrow-down-right ms-1" aria-hidden="true"></i></button>
+                                    </div>
+                                </div>
                                 <div class="mb-1" id="box-props-iso-units">
                                     <label class="extra-small text-muted fw-bold mb-1" for="props-iso-units">Units in the stack (1–8)</label>
                                     <input type="number" class="form-control form-control-sm shadow-none iso-units-input" id="props-iso-units" min="1" max="8" step="1" inputmode="numeric">
@@ -5335,6 +5343,7 @@
                         <li><span class="tt-help-thumb" data-help-thumb="pal-dg-iso-screen"></span><strong>Screen / terminal:</strong> a client, console or endpoint, recognised as a workstation.</li>
                         <li><span class="tt-help-thumb" data-help-thumb="pal-dg-iso-platform"></span><strong>Platform slab:</strong> a base plate for a site, cluster or platform. It is drawn behind other shapes and carries the shapes standing on it when you move it (mouse or arrow keys), like the mind map boundary cloud. It is a component, not a trust boundary: use a trust zone for that.</li>
                     </ul>
+                    <em>Facing</em> in Properties turns any of the four to face <em>Left</em> (the default: the front, with the lights, rows or screen, towards the lower left) or <em>Right</em>, in every view; the text on it stays readable. More units or rows make a stack or panel taller; its base stays where it is.
                     <figure class="tt-help-fig"><img src="docs/help/iso-shapes.png" alt="A server stack and a data panel on a platform, an admin screen and an anonymised data panel, in the NE isometric view" width="888" height="498" loading="lazy"><figcaption>A platform carrying a server stack and a data panel, with a screen and an anonymised panel beside it (NE isometric view).</figcaption></figure></li>
                 <li><strong>Ready-made nodes</strong> (32, in three groups): <em>Network</em> (firewall, WAF, load balancer, API gateway, VPN gateway, IDS/IPS, reverse proxy, DNS, CDN, switch, router, Wi-Fi AP), <em>Security tooling</em> (SIEM, EDR agent, secrets vault, HSM, identity provider, PAM) and <em>Platforms &amp; devices</em> (message queue, cache, object storage, backup, container, Kubernetes, serverless function, AI/LLM model, CI/CD pipeline, Git repository, mail server, workstation, mobile app, IoT device). Each is a real component with the right type and subtypes, so it gets tailored threat suggestions straight away.</li>
                 <li><strong>Icon sets</strong> (about 5,500 icons): Devices &amp; security, Security &amp; DevOps brands, Tech &amp; OS logos, the official AWS, Azure, Microsoft Entra, Google Cloud and Kubernetes icons, Security architecture (Open Security Architecture: servers, firewalls, people such as black and white hats, sites, DevSecOps), Tabler and IBM Carbon (general network, security, infrastructure and developer symbols), Red Hat, SaaS &amp; dev logos (colour logos of SaaS, cloud, security, monitoring, data, DevOps and AI products) and Font Awesome brands. Each set loads when you open it. A placed icon shows the icon with its name underneath and is a normal component (data store, process…), so suggestions work. Hide sets you don’t use with ☰ → View → Icon sets.</li>
@@ -6740,7 +6749,7 @@ Orders DB,down,datastore,App,,,</pre></div>
             // always drawn in 3D (renderIsoShape); `subtypes` feed the suggestion engine like a ready-made node's.
             iso_server:   { group: 'iso', label: 'Server stack',      name: 'Server Stack', w: 140, h: 160, fill: '#e2e8f0', stroke: '#64748b', library: 'infrastructure', subtypes: ['host'], props: { isoUnits: 3 }, desc: 'A stack of 1 to 8 server units, each with status lights and a drive slot. Choose the number of units in Properties; live status colours the lights.' },
             iso_panel:    { group: 'iso', label: 'Data panel',        name: 'Data',         w: 144, h: 205, fill: '#ffffff', stroke: '#94a3b8', library: 'datastore', props: { isoRows: [{ text: 'Customer name', tone: 'safe' }, { text: 'Email address', tone: 'sensitive' }, { text: 'Card number', tone: 'sensitive' }, { text: 'Order history', tone: 'neutral' }] }, desc: 'A standing panel listing the data a component holds: 1 to 12 rows, each sensitive (red), safe (green) or neutral. Edit the rows in Properties; the name is the caption.' },
-            iso_screen:   { group: 'iso', label: 'Screen / terminal', name: 'Terminal',     w: 168, h: 215, fill: '#1e3a8a', stroke: '#475569', library: 'infrastructure', subtypes: ['workstation'], desc: 'A standing screen with lines of code: a client, console or endpoint.' },
+            iso_screen:   { group: 'iso', label: 'Screen / terminal', name: 'Terminal',     w: 168, h: 215, fill: '#4a78b0', stroke: '#475569', library: 'infrastructure', subtypes: ['workstation'], desc: 'A standing screen with lines of code: a client, console or endpoint.' },
             iso_platform: { group: 'iso', label: 'Platform slab',     name: 'Platform',     w: 420, h: 280, fill: '#f8fafc', stroke: '#94a3b8', library: 'infrastructure', desc: 'A rounded base plate for a site, cluster or platform. It is drawn behind other shapes and carries the shapes standing on it when moved. It is a component, not a trust boundary.' },
         };
         // ── Isometric data shapes (iso_*) ─────────────────────────────────────────
@@ -6751,6 +6760,9 @@ Orders DB,down,datastore,App,,,</pre></div>
         // Row colours on the white panel (the same on both canvas themes): fill, border, text.
         const ISO_TONE_COLORS = { sensitive: ['#fee2e2', '#ef4444', '#991b1b'], safe: ['#dcfce7', '#22c55e', '#166534'], neutral: ['#f1f5f9', '#94a3b8', '#334155'] };
         function isIsoType(t) { return ISO_TYPES.has(t); }
+        /** Which way the front of a 3D data shape faces on screen: 'left' (the default, absent) or 'right'. */
+        function isoFacingOf(el) { return el && el.isoFacing === 'right' ? 'right' : 'left'; }
+        const ISO_SCREEN_OLD_FILL = '#1e3a8a';   // the screen's default body colour up to 1.29.0 (too dark): stored copies get the new default
         function isoUnitsOf(el) {
             const n = Math.round(toNumber(el && el.isoUnits, ISO_LIMITS.defaultUnits));
             return Math.min(ISO_LIMITS.units[1], Math.max(ISO_LIMITS.units[0], n));
@@ -6767,6 +6779,9 @@ Orders DB,down,datastore,App,,,</pre></div>
             delete el.isoUnits; delete el.isoRows; delete el.isoLight;   // isoLight: the live colour of a drawn copy, never stored
             if (el.type === 'iso_server') el.isoUnits = isoUnitsOf(raw);
             if (el.type === 'iso_panel') el.isoRows = Array.isArray(raw.isoRows) ? isoRowsOf(raw) : [];
+            delete el.isoFacing;   // 'right' on 3D shapes only; left is the default and not stored
+            if (isIsoType(el.type) && raw.isoFacing === 'right') el.isoFacing = 'right';
+            if (el.type === 'iso_screen' && toText(el.fcFillColor).toLowerCase() === ISO_SCREEN_OLD_FILL) el.fcFillColor = DIAGRAM_SHAPES.iso_screen.fill;
         }
         // Palette preview fill: dark fills (the C4 blues and grey) are lightened to a pale tint, like the other palette icons.
         function paletteTint(hex) {
@@ -10627,10 +10642,16 @@ Orders DB,down,datastore,App,,,</pre></div>
                         addPoint(el.x + w, el.y);
                         addPoint(el.x, el.y + h);
                         addPoint(el.x + w, el.y + h);
+                        let capY = h;   // where the caption starts (below the box, or below a footprint that reaches past it)
+                        if (isIsoType(el.type)) {   // the drawn model: footprint and top corners (a tall stack, a turned panel leave the box)
+                            const pr = this.isoProjector(el.type, w, h, el), { N } = pr;
+                            [[0, 0], [N.A, 0], [0, N.B], [N.A, N.B]].forEach(([x, y]) => [0, N.C].forEach(z => { const q = pr.P(x, y, z); addPoint(el.x + q.x, el.y + q.y); }));
+                            if (pr.view !== 'flat') capY = Math.max(h, this.isoFootBottom(pr) + 2);
+                        }
                         if (isIsoType(el.type) && el.type !== 'iso_platform' && toText(el.name).trim()) {   // the caption under the shape (renderIsoText): up to 2 lines
                             const lines = this.wrapDiagramText(el.name, Math.max(w + 40, 120), 12).slice(0, 2), lw = Math.max(...lines.map(l => l.length)) * 12 * 0.62;
-                            addPoint(el.x + w / 2 - lw / 2, el.y + h + 8 + lines.length * 15);
-                            addPoint(el.x + w / 2 + lw / 2, el.y + h + 8 + lines.length * 15);
+                            addPoint(el.x + w / 2 - lw / 2, el.y + capY + 8 + lines.length * 15);
+                            addPoint(el.x + w / 2 + lw / 2, el.y + capY + 8 + lines.length * 15);
                         }
                         if (el.type === 'mm_summary') {   // its name is drawn beside it (renderDiagramShapeText): from x + w + 8, up to 3 lines
                             const lines = this.wrapDiagramText(el.name, 160, 12).slice(0, 3);
@@ -17694,6 +17715,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                 ['secProps', 'icon', 'iconColor', 'fcFillColor', 'fcStrokeColor', 'fcStrokeWidth', 'width', 'height', 'stencilTags', 'isoUnits', 'isoRows'].forEach(k => delete el[k]);   // a new type: the stencil's kinds no longer apply
                 Object.assign(el, JSON.parse(JSON.stringify(def.props)));
                 el.type = newType;
+                if (!isIsoType(newType)) delete el.isoFacing;   // another 3D shape keeps facing the same way
                 if (!['process', 'datastore', 'interactor'].includes(newType)) delete el.placedFrom;   // only types the Threat Modelling section places keep the origin
                 if (el.secProps) Object.keys(el.secProps).forEach(k => { if (k in oldSec) el.secProps[k] = oldSec[k]; });
                 if (customIcon && 'icon' in def.props) el.icon = oldIcon;
@@ -20918,13 +20940,19 @@ Orders DB,down,datastore,App,,,</pre></div>
             renderIsoInspector(item) {
                 const box = document.getElementById('box-props-iso');
                 if (!box) return;
-                const on = !!item && (item.type === 'iso_server' || item.type === 'iso_panel');
+                const on = !!item && isIsoType(item.type);
                 box.classList.toggle('d-none', !on);
                 box.dataset.elementId = on ? item.id : '';
                 if (!on) return;
                 const ro = !!this.state.reviewMode, why = ro ? 'Review mode is on: the layout is frozen' : '';
+                box.querySelectorAll('button[data-iso-facing]').forEach(b => {
+                    const on = b.dataset.isoFacing === isoFacingOf(item);
+                    b.setAttribute('aria-pressed', String(on)); b.classList.toggle('active', on);
+                    b.disabled = ro; b.title = ro ? why : `Front faces ${b.dataset.isoFacing}`;
+                });
                 document.getElementById('box-props-iso-units').classList.toggle('d-none', item.type !== 'iso_server');
                 document.getElementById('box-props-iso-rows').classList.toggle('d-none', item.type !== 'iso_panel');
+                if (item.type !== 'iso_server' && item.type !== 'iso_panel') return;
                 if (item.type === 'iso_server') {
                     const input = document.getElementById('props-iso-units');
                     input.value = String(isoUnitsOf(item)); input.disabled = ro; input.title = why;
@@ -20966,6 +20994,14 @@ Orders DB,down,datastore,App,,,</pre></div>
                     this.logEvent('CHANGE', msg);
                     this.renderSvgDiagramElements(); this.saveSessionToLocalStorage();
                 };
+                box.querySelectorAll('button[data-iso-facing]').forEach(b => b.addEventListener('click', () => {
+                    const el = node(), v = b.dataset.isoFacing === 'right' ? 'right' : 'left';
+                    if (!el || isoFacingOf(el) === v || this.blockedByReviewMode('turn 3D shapes')) { if (el) this.renderIsoInspector(el); return; }
+                    if (v === 'right') el.isoFacing = 'right'; else delete el.isoFacing;
+                    this.logEvent('CHANGE', `Turned "${el.name}" to face ${v}`);
+                    this.renderSvgDiagramElements(); this.saveSessionToLocalStorage();
+                    this.renderIsoInspector(el);
+                }));
                 const units = document.getElementById('props-iso-units');
                 units.addEventListener('change', () => {
                     const el = node();
@@ -21272,29 +21308,61 @@ Orders DB,down,datastore,App,,,</pre></div>
                 const d = DIAGRAM_SHAPES[el.type], h = toNumber(el.height, d.h) || d.h;
                 return Math.max(20, Math.round(h * nat(nextEl) / nat(el)));
             }
-            /** The projection of el's model into its w × h box for the current view: P(x, y, z) → {x, y} in the node's box. */
+            /** The projection of el's model into its w × h box for the current view: P(x, y, z) → {x, y} in the node's box.
+             *  The footprint never depends on the box's height beyond the flat picture's vertical scale, so a taller stack or
+             *  panel (isoHeightFor keeps the bottom edge and that scale) only grows upwards. Isometric views: the footprint is
+             *  centred where the flat picture's base is (the bottom (A + B)·s·sy of the box), not in the middle of the box.
+             *  Facing right (isoFacing) turns the model a quarter turn so its front faces the lower right on screen: in the
+             *  flat view a mirror of the picture with x reversed (so the front still reads left to right), in the isometric
+             *  views a rotation of the footprint on the ground. `turned` is true when the front is not on the model's +y side
+             *  of the ground (isometric) or the picture is mirrored (flat). */
             isoProjector(type, w, h, el) {
-                const N = this.isoNatural(type, el), view = this.fc3dView(), c = 0.8660254, s = 0.5;
-                let P, sc;
+                const N = this.isoNatural(type, el), view = this.fc3dView(), c = 0.8660254, s = 0.5, right = isoFacingOf(el) === 'right';
+                let P, sc, turned = false;
                 if (view === 'flat') {
                     const sx = w / ((N.A + N.B) * c);
                     let sy, sz;
                     if (type === 'iso_platform') { const t = Math.min(22, Math.max(8, h * 0.075)); sz = t / N.C; sy = Math.max(0.05, (h - t) / ((N.A + N.B) * s)); }
                     else { sy = h / ((N.A + N.B) * s + N.C); sz = sy; }
-                    P = (x, y, z) => ({ x: (x - y + N.B) * c * sx, y: (x + y) * s * sy + (N.C - z) * sz });
+                    const P0 = (x, y, z) => ({ x: (x - y + N.B) * c * sx, y: (x + y) * s * sy + (N.C - z) * sz });
+                    P = right ? (x, y, z) => { const q = P0(N.A - x, y, z); return { x: w - q.x, y: q.y }; } : P0;
+                    turned = right;
                     sc = (v) => v;   // flat canvas: model = screen
                 } else {
                     const u = this.fc3dUp(view);
-                    let kx, ky, kz, ox = 0, oy = 0;
-                    if (type === 'iso_platform') { kx = w / N.A; ky = h / N.B; kz = Math.min(22, Math.max(8, Math.min(w, h) * 0.06)) / N.C; }
-                    else { kx = ky = kz = Math.min(w / ((N.A + N.B) * c), w / N.A, h / N.B); ox = (w - N.A * kx) / 2; oy = (h - N.B * ky) / 2; }
-                    P = (x, y, z) => ({ x: ox + x * kx + z * kz * u.x, y: oy + y * ky + z * kz * u.y });
+                    let kx, ky, kz, gx, gy;
+                    if (type === 'iso_platform') { kx = w / N.A; ky = h / N.B; kz = Math.min(22, Math.max(8, Math.min(w, h) * 0.06)) / N.C; gx = w / 2; gy = h / 2; }
+                    else {
+                        const hb = h * (N.A + N.B) * s / ((N.A + N.B) * s + N.C);   // the flat picture's base: the same for every count
+                        kx = ky = kz = Math.min(w / ((N.A + N.B) * c), w / N.A, hb / N.B); gx = w / 2; gy = h - hb / 2;
+                    }
+                    // The front (+y) faces the lower left in the NE view and the lower right in the NW view (fc3dScreen).
+                    // Turning puts it on the ground side that faces the other way: +x (NE) or −x (NW).
+                    const want = right ? 'right' : 'left', has = view === 'ne' ? 'left' : 'right';
+                    turned = want !== has;
+                    const sw = type === 'iso_platform' ? [w / N.B, h / N.A] : [kx, ky];   // a turned platform still fills its box
+                    const G = !turned ? (x, y) => ({ x: (x - N.A / 2) * kx, y: (y - N.B / 2) * ky })
+                        : view === 'ne' ? (x, y) => ({ x: (y - N.B / 2) * sw[0], y: (N.A / 2 - x) * sw[1] })
+                            : (x, y) => ({ x: (N.B / 2 - y) * sw[0], y: (x - N.A / 2) * sw[1] });
+                    P = (x, y, z) => { const g = G(x, y); return { x: gx + g.x + z * kz * u.x, y: gy + g.y + z * kz * u.y }; };
                     sc = (v) => this.fc3dScreen(view, v);
                 }
                 const o = P(0, 0, 0);
                 const dir = (dx, dy, dz) => { const p = P(dx, dy, dz); return { x: p.x - o.x, y: p.y - o.y }; };
                 const len = (v) => { const q = sc(v); return Math.hypot(q.x, q.y) || 1; };
-                return { N, view, P, dir, sc, len };
+                return { N, view, P, dir, sc, len, turned };
+            }
+            /** The model x of the end wall the view shows beside the front: A (the right-hand end) or 0. */
+            isoEndX(pr) {
+                const { N, P } = pr;
+                const area = (q) => q.reduce((acc, p, i) => { const n = q[(i + 1) % q.length]; return acc + p.x * n.y - n.x * p.y; }, 0);
+                const front = Math.sign(area([P(1, N.B, 0), P(0, N.B, 0), P(0, N.B, 1), P(1, N.B, 1)])) || 1;
+                return area([P(N.A, 0, 0), P(N.A, 1, 0), P(N.A, 1, 1), P(N.A, 0, 1)]) * front > 0 ? N.A : 0;
+            }
+            /** The lowest point of the footprint in the node's box (isometric views: the caption goes just below it). */
+            isoFootBottom(pr) {
+                const { N, P } = pr;
+                return Math.max(...[[0, 0], [N.A, 0], [0, N.B], [N.A, N.B]].map(([x, y]) => P(x, y, 0).y));
             }
             /** The model's main body and, for the screen, its base: [x0, y0, z0, a, b, c, corner radius]. */
             isoBodies(type, N) {
@@ -21306,17 +21374,20 @@ Orders DB,down,datastore,App,,,</pre></div>
             /** Connector anchors: flat, on the picture's outline (rounded corners at their 45° points); isometric, on the footprint. */
             isoAnchorPoints(type, w, h, el) {
                 const pr = this.isoProjector(type, w, h, el), { N, P } = pr;
-                const pt = (id, p) => { const q = P(p[0], p[1], p[2]); return { id, cx: Math.round(q.x * 100) / 100, cy: Math.round(q.y * 100) / 100 }; };
+                // Flat and facing right: the mirrored picture, so the default points with x reversed and left / right swapped.
+                const flip = pr.view === 'flat' && pr.turned, sw = (id) => !flip ? id : id === 'left' ? 'right' : id === 'right' ? 'left' : id;
+                const pt = (id, p) => { const q = P(flip ? N.A - p[0] : p[0], p[1], p[2]); return { id: sw(id), cx: Math.round(q.x * 100) / 100, cy: Math.round(q.y * 100) / 100 }; };
                 if (pr.view !== 'flat') return [pt('top', [N.A / 2, 0, 0]), pt('bottom', [N.A / 2, N.B, 0]), pt('left', [0, N.B / 2, 0]), pt('right', [N.A, N.B / 2, 0])];
                 const { body, base } = this.isoBodies(type, N), k = 1 - Math.SQRT1_2;
                 const [x0, y0, z0, a, b, c, r] = body, [bx, by, bz, ba, bb, , br] = base;
-                return [pt('top', [x0 + r * k, y0 + r * k, z0 + c]), pt('bottom', [bx + ba - br * k, by + bb - br * k, bz]),
+                const out = [pt('top', [x0 + r * k, y0 + r * k, z0 + c]), pt('bottom', [bx + ba - br * k, by + bb - br * k, bz]),
                     pt('left', [x0 + r * k, y0 + b - r * k, z0 + c / 2]), pt('right', [x0 + a - r * k, y0 + r * k, z0 + c / 2])];
+                return flip ? [out[0], out[1], out[3], out[2]] : out;
             }
-            /** Where the live status dot goes: at the foot of the right-hand side. */
+            /** Where the live status dot goes: at the foot of the visible end wall (x = A or x = 0, whichever the view shows). */
             isoDotPoint(el, w, h) {
-                const pr = this.isoProjector(el.type, w, h, el), q = pr.P(pr.N.A, pr.N.B / 2, 0);
-                return { x: Math.min(w - 4, q.x), y: Math.min(h - 4, q.y) };
+                const pr = this.isoProjector(el.type, w, h, el), q = pr.P(this.isoEndX(pr), pr.N.B / 2, 0);
+                return pr.view === 'flat' ? { x: Math.min(w - 4, q.x), y: Math.min(h - 4, q.y) } : q;
             }
 
             /** Draws an isometric data shape into grp (preview: the small palette icon, no text). */
@@ -21451,7 +21522,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                     return;
                 }
                 // Flat: under the box. Isometric: just in front of the footprint (the box is the flat picture's, much taller).
-                const pr = this.isoProjector(node.type, w, h, node), y0 = pr.view === 'flat' ? h + 14 : pr.P(pr.N.A / 2, pr.N.B, 0).y + 16;
+                const pr = this.isoProjector(node.type, w, h, node), y0 = pr.view === 'flat' ? h + 14 : this.isoFootBottom(pr) + 16;
                 const lines = this.wrapDiagramText(name, Math.max(w + 40, 120), 12).slice(0, 2);
                 if (!lines.length) return;   // a name of only spaces: no caption
                 // A soft backdrop in the canvas colour keeps the caption readable over a platform or any other shape.

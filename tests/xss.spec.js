@@ -67,8 +67,8 @@ function poisonedModel() {
     // 1.29 isometric data shapes: names, panel row text and tone, the stack count (and a forged live colour).
     s.elements.push({ id: 'el-iso-srv', type: 'iso_server', name: P('isoSrv')[0], x: 5200, y: 0, width: 140, height: 160, isoUnits: P('isoUnits')[1], isoLight: P('isoLight')[1] });
     s.elements.push({ id: 'el-iso-pan', type: 'iso_panel', name: P('isoPan')[1], x: 5400, y: 0, width: 150, height: 200, isoRows: [{ text: P('isoRow')[0], tone: P('isoTone')[1] }, { text: P('isoRow2')[2], tone: 'sensitive' }] });
-    s.elements.push({ id: 'el-iso-scr', type: 'iso_screen', name: P('isoScr')[2], x: 5600, y: 0, width: 170, height: 200 });
-    s.elements.push({ id: 'el-iso-plt', type: 'iso_platform', name: P('isoPlt')[0], x: 5000, y: 300, width: 420, height: 280 });
+    s.elements.push({ id: 'el-iso-scr', type: 'iso_screen', name: P('isoScr')[2], x: 5600, y: 0, width: 170, height: 200, isoFacing: P('isoFacing')[1] });
+    s.elements.push({ id: 'el-iso-plt', type: 'iso_platform', name: P('isoPlt')[0], x: 5000, y: 300, width: 420, height: 280, isoFacing: P('isoFacing2')[0] });
     // Live status: source names and fields, the check's key, rule values and labels.
     s.statusSources = [{ id: 'src-p', name: P('liveSrc')[0], kind: 'json', url: 'https://status.example.test/s.json', keyField: P('liveKf')[1], valueField: P('liveVf')[2], path: P('livePath')[0] }];
     byType('process').liveStatus = { enabled: true, check: { kind: 'source', sourceId: 'src-p', key: P('liveKey')[1] }, rules: [{ when: 'eq', value: P('liveVal')[0], label: P('liveLabel')[1], icon: P('liveIcon')[0], fill: P('liveFill')[2] }] };
@@ -160,7 +160,7 @@ function attributeContextModel() {
     s.elements.push({ id: 'el-fc-sphere', type: 'fc_sphere', name: INJ[0], x: 5100, y: 3000, width: 100, height: 100, depth3d: INJ[2] });
     s.elements.push({ id: 'el-iso-srv2', type: 'iso_server', name: INJ[1], x: 5300, y: 3000, width: 140, height: 160, isoUnits: INJ[3], isoLight: INJ[3], fcFillColor: INJ[3] });
     s.elements.push({ id: 'el-iso-pan2', type: 'iso_panel', name: INJ[0], x: 5500, y: 3000, width: 150, height: 200, isoRows: [{ text: INJ[0], tone: INJ[1] }, { text: INJ[1], tone: 'safe' }, { text: INJ[2], tone: 'sensitive' }, { text: INJ[3], tone: INJ[3] }], fcStrokeColor: INJ[1] });
-    s.elements.push({ id: 'el-iso-scr2', type: 'iso_screen', name: INJ[2], x: 5700, y: 3000, width: 170, height: 200 });
+    s.elements.push({ id: 'el-iso-scr2', type: 'iso_screen', name: INJ[2], x: 5700, y: 3000, width: 170, height: 200, isoFacing: INJ[3] });
     s.elements.push({ id: 'el-iso-plt2', type: 'iso_platform', name: INJ[3], x: 5900, y: 3000, width: 420, height: 280, liveStatus: { enabled: true, check: { kind: 'source', sourceId: 'src-x', key: INJ[1] }, rules: [{ when: 'else', fill: INJ[3], label: INJ[0] }] } });
     s.elements.push({ id: 'el-at-cond2', type: 'at_condition', name: INJ[0], x: 4300, y: 3000, width: 180, height: 70, atOutcome: INJ[1] });
     s.elements.push({ id: 'el-at-and2', type: 'at_and', name: INJ[2], x: 4600, y: 3000, width: 90, height: 80 });
@@ -256,6 +256,8 @@ test('payloads in attribute, style and SVG contexts never inject markup (SEC-DOM
   await expect(page.locator('#live-sources-list .live-source-row')).toHaveCount(1);   // the source with a bad id and address was dropped
   await expect(page.locator('#live-sources-list .live-source-row .fw-semibold')).toHaveText(INJ[1]);
   expect(await injectedNodes(page)).toEqual([]);
+  // 1.29.1: a hostile isoFacing is dropped (the screen faces left, the default).
+  expect(await page.evaluate(() => app.state.elements.find((e) => e.id === 'el-iso-scr2').isoFacing ?? null)).toBe(null);
   // Diagram-shape text is drawn as literal text (so the payloads really reached the renderer).
   await expect(page.locator('[data-id="el-dg-cls"] text[data-dg-text="attr"]').first()).toHaveText(/^<b data-injected/);
   await expect(page.locator('[data-id="el-dg-erd"] text[data-erd-key="FK"]')).toHaveCount(1);
