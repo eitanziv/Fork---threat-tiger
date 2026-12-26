@@ -275,7 +275,7 @@ test('the Type dropdown offers the diagram shapes in their own groups and switch
   await setup(page, [shape('bpmn_task', 0, { width: 160, height: 80 })]);
   await page.evaluate(() => app.handleElementSelectionEvent('s-bpmn_task'));
   const groups = await page.locator('#props-node-type optgroup').evaluateAll((g) => g.map((x) => x.label));
-  expect(groups).toEqual(['Threat modelling', 'Flowchart', 'C4 model', 'UML', 'BPMN', 'Entity-relationship', 'Mind map']);
+  expect(groups).toEqual(['Threat modelling', 'Flowchart', 'C4 model', 'Data nodes (3D)', 'UML', 'BPMN', 'Entity-relationship', 'Mind map']);
   expect(await page.locator('#props-node-type optgroup[label="Flowchart"] option').evaluateAll((o) => o.every((x) => x.value.startsWith('fc_')))).toBe(true);
   await page.locator('#props-node-type').selectOption('bpmn_gateway_inclusive');
   expect(await page.evaluate(() => app.state.elements[0].type)).toBe('bpmn_gateway_inclusive');
@@ -290,7 +290,7 @@ test('a shape with threats is not offered, and cannot be changed to, a notation 
   }) });
   await page.evaluate(() => app.handleElementSelectionEvent('s-c4_container'));
   const groups = await page.locator('#props-node-type optgroup').evaluateAll((g) => g.map((x) => x.label));
-  expect(groups).toEqual(['Threat modelling', 'Flowchart', 'C4 model']);
+  expect(groups).toEqual(['Threat modelling', 'Flowchart', 'C4 model', 'Data nodes (3D)']);
   expect(await page.evaluate(() => app.changeNodeType('s-c4_container', 'uml_note'))).toBe(false);
   expect(await page.evaluate(() => app.changeNodeType('s-c4_container', 'c4_system'))).toBe(true);
   expect(await page.evaluate(() => app.state.threats[0].elementId)).toBe('s-c4_container');
