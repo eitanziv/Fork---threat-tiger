@@ -10,3 +10,5 @@
 !Threat_tiger_840.webp
 !vendor/**
 !deploy/nginx.conf
+!samples/**
+!docs/help/**
