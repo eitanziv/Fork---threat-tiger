@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Threat Tiger - Threat Modeling With A Bite</title>
     <!-- Content-Security-Policy: the script hash is maintained by `npm run sync` (checked by tests/sync.spec.js). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aX0fBcRDEh1DmMeOPPSLkeKeL2rDySIAX6k5QqaawNk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4s0BRKZJ4bXrp34K5va5cIbJtBDdcHckwvrnZ/EZJnc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- All assets are local (vendor/), so the app works offline. Versions are listed in vendor/README.md. -->
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link href="vendor/bootstrap-5.3.2/bootstrap.min.css" rel="stylesheet">
@@ -14497,8 +14497,33 @@ Orders DB,down,datastore,App,,,</pre></div>
                 return { value: r.value, latency: r.latency, at: d.at };
             }
 
+            /**
+             * 1.28.4: caches for one render (or one afterLiveResults pass): the elements by id and each item's look. They
+             * exist only while fn runs, when nothing edits the model, so they cannot go stale; outside, lookups are direct.
+             */
+            withLiveCache(fn) {
+                if (this.liveCache) return fn();
+                this.liveCache = { byId: null, looks: new Map() };
+                try { return fn(); } finally { this.liveCache = null; }
+            }
+
+            /** An element by id (the first with it, as find() gives), from the render cache when there is one. */
+            liveElementById(id) {
+                const c = this.liveCache;
+                if (!c) return this.state.elements.find(e => e.id === id);
+                if (!c.byId) { c.byId = new Map(); this.state.elements.forEach(e => { if (!c.byId.has(e.id)) c.byId.set(e.id, e); }); }
+                return c.byId.get(id);
+            }
+
             /** How a shape or flow looks now: null (live off / no check) or { state: match | nomatch | pending | stale, rule?, result?, text }. */
             liveLookFor(item) {
+                const c = this.liveCache;
+                if (!c || !item) return this.liveLookNow(item);
+                if (!c.looks.has(item)) c.looks.set(item, this.liveLookNow(item));
+                return c.looks.get(item);
+            }
+
+            liveLookNow(item) {
                 if (!this.live || !this.liveOn || !item || !item.liveStatus || !item.liveStatus.enabled || item.isDisabled || !liveCheckable(item) || this.flowOwnCheckOff(item)) return null;
                 const job = this.liveJobFor(item), name = toText(item.name).trim() || 'unnamed';
                 if (!job.error && !this.liveAllowed(job)) return { state: 'pending', text: `${name}: waiting for your approval to contact ${job.host} (Settings → Live status).` };
@@ -14524,10 +14549,10 @@ Orders DB,down,datastore,App,,,</pre></div>
                 if (!r || (!r.fill && !r.stroke && !r.icon)) return node;
                 const v = Object.assign({}, node);
                 if (isFcLikeType(node.type)) { if (r.fill) v.fcFillColor = r.fill; if (r.stroke) v.fcStrokeColor = r.stroke; return v; }
-                const display = nodeDisplay(node);
+                const iconLook = liveIconLook(node), display = iconLook ? 'icon' : nodeDisplay(node);   // a cloud stencil is drawn icon-only whatever its display
                 if (display === 'badge') { if (r.fill) v.badgeFill = r.fill; if (r.stroke) v.badgeStroke = r.stroke; if (r.fill) v.iconColor = liveInk(r.fill); }
                 else if (display === 'icon' && node.liveStatus.iconStyle !== 'glow') { if (r.fill || r.stroke) v.iconColor = r.fill || r.stroke; }   // glow (1.28): own colours, a glow behind
-                if (r.icon && display) { v.icon = r.icon; delete v.stencilIcon; }
+                if (r.icon && display) { v.icon = r.icon; delete v.stencilIcon; if (iconLook) v.display = 'icon'; }   // 1.28.4: the rule's icon replaces the picture; the shape stays icon-only (no card, no dot)
                 return v;
             }
 
@@ -14577,7 +14602,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                     const g = this.dom.layerNodes.querySelector(`:scope > g[data-id="${CSS.escape(el.id)}"]`);
                     if (!g) return;
                     const { w, h } = this.liveNodeSize(el), r = look.state === 'match' ? look.rule : null;
-                    if (r && !isFcLikeType(el.type) && nodeDisplay(el) === 'card') {
+                    if (r && !isFcLikeType(el.type) && nodeDisplay(el) === 'card' && !liveIconLook(el)) {
                         const card = g.querySelector('.canvas-card'), stripe = g.querySelector('.card-icon-stripe');
                         if (card && r.stroke) card.style.setProperty('border-color', r.stroke, 'important');
                         if (stripe && r.fill) { stripe.style.setProperty('background-color', r.fill, 'important'); stripe.style.setProperty('color', liveInk(r.fill), 'important'); }
@@ -14769,7 +14794,9 @@ Orders DB,down,datastore,App,,,</pre></div>
             }
 
             /** Redraws, and logs a change of state (the matched rule) for each shape and flow, once per change. */
-            afterLiveResults({ checked = true } = {}) {
+            afterLiveResults(opts) { this.withLiveCache(() => this.afterLiveResultsNow(opts)); }
+
+            afterLiveResultsNow({ checked = true } = {}) {
                 const changes = [];
                 // A tick that checked nothing only redraws when a look changed (e.g. a result went stale): a full redraw
                 // every few seconds would close the threat pop-up and move keyboard focus out of Settings → Live status.
@@ -15002,7 +15029,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                     const iconOnly = !isFlow && liveIconLook(item);   // icon shapes (1.28) have no border: the icon takes the fill colour
                     const colour = (k, label) => {
                         const wrap = field('label', 'extra-small text-muted d-flex align-items-center gap-1 live-rule-colour');
-                        const off = iconOnly && k === 'stroke';
+                        const off = iconOnly && k === 'stroke' && !!r.fill;   // 1.28.4: icons use the fill, else the border colour (a stroke-only rule stays editable)
                         const onBox = field('input', `form-check-input mt-0 live-rule-${k}-on`, { type: 'checkbox', 'aria-label': `Rule ${i + 1}: use a ${label.toLowerCase()} colour` });
                         onBox.checked = !!r[k];
                         onBox.disabled = off;
@@ -15017,7 +15044,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                     };
                     if (!isFlow) fx.append(colour('fill', 'Fill'));
                     fx.append(colour('stroke', isFlow ? 'Line' : 'Border'));
-                    if (iconOnly) { const note = field('span', 'extra-small text-muted live-rule-stroke-note', { id: `live-rule-stroke-note-${i}` }); note.textContent = 'Icons use the fill colour.'; fx.append(note); fx.querySelector('.live-rule-stroke').setAttribute('aria-describedby', note.id); }
+                    if (iconOnly) { const note = field('span', 'extra-small text-muted live-rule-stroke-note', { id: `live-rule-stroke-note-${i}` }); note.textContent = 'Icons use the fill colour (else the border colour).'; fx.append(note); fx.querySelector('.live-rule-stroke').setAttribute('aria-describedby', note.id); }
                     if (!isFlow) fx.append(this.liveRuleIconButton(r, i, field));   // icon picker (1.27)
                     const label = field('input', 'form-control form-control-sm shadow-none live-rule-label', { type: 'text', maxlength: String(LIVE_LIMITS.label), placeholder: 'label (optional)', 'aria-label': `Rule ${i + 1}: label shown on the canvas (optional)` });
                     label.value = r.label || '';
@@ -16098,7 +16125,7 @@ Orders DB,down,datastore,App,,,</pre></div>
              */
             liveFlowDeciders(f, t) {
                 const ids = t && t.follow === 'source' ? [f.sourceId] : (t && t.follow === 'target' ? [f.targetId] : [f.sourceId, f.targetId]);
-                return ids.map(id => this.state.elements.find(e => e.id === id)).filter(el => el && !el.isDisabled && liveCheckable(el) && el.liveStatus && el.liveStatus.enabled && !this.liveJobFor(el).error);   // a check that can run
+                return ids.map(id => this.liveElementById(id)).filter(el => el && !el.isDisabled && liveCheckable(el) && el.liveStatus && el.liveStatus.enabled && !this.liveJobFor(el).error);   // a check that can run
             }
 
             /**
@@ -16148,14 +16175,14 @@ Orders DB,down,datastore,App,,,</pre></div>
 
             /**
              * The matching status rule of the node a flow's traffic follows (traffic.follow), or null: no follow, or no
-             * match there (no status check, no match, pending, stale, live status off). Both: the rule with the higher
+             * match there (no usable status check, no match, pending, stale, live status off). Both: the rule with the higher
              * index in its node's list wins (later rules are usually worse); a tie goes to the start node.
              */
             flowFollowRule(f, t) {
                 if (!t || !TRAFFIC_FOLLOW.includes(t.follow)) return null;
                 let best = null;
-                (t.follow === 'both' ? [f.sourceId, f.targetId] : [t.follow === 'source' ? f.sourceId : f.targetId]).forEach(id => {
-                    const el = this.state.elements.find(e => e.id === id), look = el ? this.liveLookFor(el) : null;
+                this.liveFlowDeciders(f, t).forEach(el => {   // 1.28.4: only nodes whose check can run (the same ones that turn the flow's own check off)
+                    const look = this.liveLookFor(el);
                     if (!look || look.state !== 'match') return;
                     const idx = el.liveStatus.rules.indexOf(look.rule);
                     if (!best || idx > best.idx) best = { idx, rule: look.rule };
@@ -16170,7 +16197,8 @@ Orders DB,down,datastore,App,,,</pre></div>
             appendTrafficOverlays(g, f, pathD, line) {
                 const t = this.flowTraffic(f);
                 if (!t) return;
-                if (t.colour && this.state.selectedFlowId !== f.id) line.classList.add('tt-line-followed');   // 1.28.3: only the followed traffic shows; selected, the line is the highlight
+                const ownCheck = !!(f.liveStatus && f.liveStatus.enabled) && !this.flowOwnCheckOff(f);   // 1.28.4: the flow's own check in use keeps its line (label, pulse, colour)
+                if (t.colour && !ownCheck && this.state.selectedFlowId !== f.id) line.classList.add('tt-line-followed');   // 1.28.3: only the followed traffic shows; selected, the line is the highlight
                 const w = parseFloat(line.getAttribute('stroke-width')) || 2;
                 const legs = f.isBidirectional ? ['', ' tt-traffic-back'] : [''];
                 legs.forEach(extra => {
@@ -19487,6 +19515,10 @@ Orders DB,down,datastore,App,,,</pre></div>
 
             renderSvgDiagramElements() {
                 if (this.deferRenders) { this.scheduleDiagramRender(); return; }
+                this.withLiveCache(() => this.renderSvgDiagramElementsNow());
+            }
+
+            renderSvgDiagramElementsNow() {
                 this.stampLayers();
                 if (this.pendingDiagramFrame) { cancelAnimationFrame(this.pendingDiagramFrame); this.pendingDiagramFrame = null; }
                 // UI-003: remember which canvas item had keyboard focus; the render replaces every element.

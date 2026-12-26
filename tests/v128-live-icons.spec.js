@@ -153,7 +153,7 @@ test('the Border colour is disabled for icon shapes, with a note; stored values 
   const row = page.locator('#props-live-rules .live-rule-row').first();
   await expect(row.locator('.live-rule-stroke')).toBeDisabled();
   await expect(row.locator('.live-rule-stroke-on')).toBeDisabled();
-  await expect(row.locator('.live-rule-stroke-note')).toHaveText('Icons use the fill colour.');
+  await expect(row.locator('.live-rule-stroke-note')).toHaveText('Icons use the fill colour (else the border colour).');
   expect(await page.evaluate(() => app.state.elements[0].liveStatus.rules[0].stroke)).toBe(GREEN);
   await selectEl(page, 'n-api');
   const cardRow = page.locator('#props-live-rules .live-rule-row').first();
