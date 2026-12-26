@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Threat Tiger - Threat Modeling With A Bite</title>
     <!-- Content-Security-Policy: the script hash is maintained by `npm run sync` (checked by tests/sync.spec.js). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1sy9CmRU9lxkjDXNH38Me+Wbcb7V3FK9XsX4463dTZ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Umx6j4smkSqtVPG6iIIZT5OCevYa4yoEIZducOqRCNk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- All assets are local (vendor/), so the app works offline. Versions are listed in vendor/README.md. -->
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -6756,6 +6756,7 @@ Orders DB,down,datastore,App,,,</pre></div>
         // Stack units, panel rows (text up to 60 characters, a tone each) and the tones; untrusted on import (normalizeIsoFields).
         const ISO_TYPES = new Set(Object.keys(DIAGRAM_SHAPES).filter(t => DIAGRAM_SHAPES[t].group === 'iso'));
         const ISO_LIMITS = { units: [1, 8], defaultUnits: 3, rows: 12, text: 60 };
+        const ISO_ANCHOR_ORDER = ['top', 'bottom', 'left', 'right'];   // the order isoAnchorPoints lists its anchors in
         const ISO_TONES = { sensitive: 'Sensitive', safe: 'Safe', neutral: 'Neutral' };
         // Row colours on the white panel (the same on both canvas themes): fill, border, text.
         const ISO_TONE_COLORS = { sensitive: ['#fee2e2', '#ef4444', '#991b1b'], safe: ['#dcfce7', '#22c55e', '#166534'], neutral: ['#f1f5f9', '#94a3b8', '#334155'] };
@@ -10643,7 +10644,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                         addPoint(el.x, el.y + h);
                         addPoint(el.x + w, el.y + h);
                         let capY = h;   // where the caption starts (below the box, or below a footprint that reaches past it)
-                        if (isIsoType(el.type)) {   // the drawn model: footprint and top corners (a tall stack, a turned panel leave the box)
+                        if (isIsoType(el.type)) {   // the drawn model: footprint and top corners (the top of a tall stack rises out of the box)
                             const pr = this.isoProjector(el.type, w, h, el), { N } = pr;
                             [[0, 0], [N.A, 0], [0, N.B], [N.A, N.B]].forEach(([x, y]) => [0, N.C].forEach(z => { const q = pr.P(x, y, z); addPoint(el.x + q.x, el.y + q.y); }));
                             if (pr.view !== 'flat') capY = Math.max(h, this.isoFootBottom(pr) + 2);
@@ -21330,16 +21331,25 @@ Orders DB,down,datastore,App,,,</pre></div>
                     sc = (v) => v;   // flat canvas: model = screen
                 } else {
                     const u = this.fc3dUp(view);
+                    // The front (+y) faces the lower left in the NE view and the lower right in the NW view (fc3dScreen).
+                    // Turning puts it on the ground side that faces the other way: +x (NE) or −x (NW).
+                    const want = right ? 'right' : 'left', has = view === 'ne' ? 'left' : 'right';
+                    turned = want !== has;
                     let kx, ky, kz, gx, gy;
                     if (type === 'iso_platform') { kx = w / N.A; ky = h / N.B; kz = Math.min(22, Math.max(8, Math.min(w, h) * 0.06)) / N.C; gx = w / 2; gy = h / 2; }
                     else {
                         const hb = h * (N.A + N.B) * s / ((N.A + N.B) * s + N.C);   // the flat picture's base: the same for every count
                         kx = ky = kz = Math.min(w / ((N.A + N.B) * c), w / N.A, hb / N.B); gx = w / 2; gy = h - hb / 2;
+                        if (turned) {
+                            // Turned, the long side A runs down the box. It must fit the box at the smallest count (one unit,
+                            // one row): the base plus that count's height at the flat picture's vertical scale. Both are the
+                            // same for every count, so the footprint still stays put; it sits on the box's bottom edge.
+                            const nMin = this.isoNatural(type, { ...el, isoUnits: ISO_LIMITS.units[0], isoRows: [{ text: '', tone: 'neutral' }] });
+                            const room = hb * (1 + nMin.C / ((N.A + N.B) * s));
+                            kx = ky = kz = Math.min(kx, room / N.A);
+                            gy = h - Math.max(hb, N.A * kx) / 2;
+                        }
                     }
-                    // The front (+y) faces the lower left in the NE view and the lower right in the NW view (fc3dScreen).
-                    // Turning puts it on the ground side that faces the other way: +x (NE) or −x (NW).
-                    const want = right ? 'right' : 'left', has = view === 'ne' ? 'left' : 'right';
-                    turned = want !== has;
                     const sw = type === 'iso_platform' ? [w / N.B, h / N.A] : [kx, ky];   // a turned platform still fills its box
                     const G = !turned ? (x, y) => ({ x: (x - N.A / 2) * kx, y: (y - N.B / 2) * ky })
                         : view === 'ne' ? (x, y) => ({ x: (y - N.B / 2) * sw[0], y: (N.A / 2 - x) * sw[1] })
@@ -21377,7 +21387,17 @@ Orders DB,down,datastore,App,,,</pre></div>
                 // Flat and facing right: the mirrored picture, so the default points with x reversed and left / right swapped.
                 const flip = pr.view === 'flat' && pr.turned, sw = (id) => !flip ? id : id === 'left' ? 'right' : id === 'right' ? 'left' : id;
                 const pt = (id, p) => { const q = P(flip ? N.A - p[0] : p[0], p[1], p[2]); return { id: sw(id), cx: Math.round(q.x * 100) / 100, cy: Math.round(q.y * 100) / 100 }; };
-                if (pr.view !== 'flat') return [pt('top', [N.A / 2, 0, 0]), pt('bottom', [N.A / 2, N.B, 0]), pt('left', [0, N.B / 2, 0]), pt('right', [N.A, N.B / 2, 0])];
+                if (pr.view !== 'flat') {
+                    // Isometric: the footprint's edge midpoints, named by the side of the node box they lie on from its centre
+                    // (flows are routed in box coordinates, so the id sets the way an orthogonal route leaves). A turned
+                    // footprint puts the model's ends on other sides of the box than its own x / y say.
+                    const o = P(N.A / 2, N.B / 2, 0);
+                    return [[N.A / 2, 0], [N.A / 2, N.B], [0, N.B / 2], [N.A, N.B / 2]].map(([x, y]) => {
+                        const q = P(x, y, 0), dx = q.x - o.x, dy = q.y - o.y;
+                        const id = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'top' : 'bottom');
+                        return { id, cx: Math.round(q.x * 100) / 100, cy: Math.round(q.y * 100) / 100 };
+                    }).sort((a, b) => ISO_ANCHOR_ORDER.indexOf(a.id) - ISO_ANCHOR_ORDER.indexOf(b.id));
+                }
                 const { body, base } = this.isoBodies(type, N), k = 1 - Math.SQRT1_2;
                 const [x0, y0, z0, a, b, c, r] = body, [bx, by, bz, ba, bb, , br] = base;
                 const out = [pt('top', [x0 + r * k, y0 + r * k, z0 + c]), pt('bottom', [bx + ba - br * k, by + bb - br * k, bz]),
