@@ -242,3 +242,141 @@ test('the screen / terminal has a lighter default body; its display stays dark w
   ], flows: [] }).session.elements.map((e) => e.fcFillColor));
   expect(fills).toEqual([d.fill, '#123456', '#1e3a8a']);
 });
+
+// ── Turned shapes in the isometric views: anchors and the node box ─────────
+// Flows are routed in the canvas's own (model) coordinates, where an anchor's id is the side of the node box it leaves
+// from (the stub of an orthogonal route heads that way). A footprint turned on the ground must relabel its points.
+
+const FACINGS = ['left', 'right'];
+const TWO_ROWS = [{ text: 'A', tone: 'safe' }, { text: 'B', tone: 'sensitive' }];
+
+for (const view of VIEWS) {
+  test(`${view}: every anchor id names the side of the footprint it is on, for both facings and every 3D shape`, async ({ page }) => {
+    await setup(page);
+    const els = [];
+    for (const [i, t] of TYPES.entries()) for (const [j, f] of FACINGS.entries()) els.push(await sized(page, t, `${t}-${f}`, { x: 100 + i * 450, y: 100 + j * 450, ...(f === 'right' ? { isoFacing: 'right' } : {}) }));
+    await page.evaluate(([els]) => { app.state.elements = els; app.refreshAppViewVisualWorkspace(); }, [els]);
+    await page.evaluate((m) => app.setViewMode(m), view);
+    const res = await page.evaluate((view) => app.state.elements.map((el) => {
+      const a = app.getFcAnchorPoints(el.type, el.width, el.height, false, el), by = (id) => a.find((p) => p.id === id);
+      if (view === 'flat') return [el.id, by('left').cx < by('right').cx && by('top').cy < by('bottom').cy];
+      // Isometric: the four footprint points sit straight left / right / above / below its centre in the node box.
+      const cx = a.reduce((s, p) => s + p.cx, 0) / 4, cy = a.reduce((s, p) => s + p.cy, 0) / 4;
+      const side = (p) => { const dx = p.cx - cx, dy = p.cy - cy; return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'top' : 'bottom'); };
+      return [el.id, a.every((p) => side(p) === p.id), a.map((p) => `${p.id}→${side(p)}`).join(' ')];
+    }), view);
+    res.forEach(([id, ok, info]) => expect(ok, `${view} ${id}: ${info || ''}`).toBe(true));
+  });
+}
+
+for (const view of ['ne-isometric', 'nw-isometric']) {
+  test(`${view}: an orthogonal flow from a turned or unturned shape's left anchor to a shape on its left leaves leftwards, not back over the shape`, async ({ page }) => {
+    await setup(page);
+    const els = [], flows = [];
+    for (const [i, t] of TYPES.slice(0, 3).entries()) for (const [j, f] of FACINGS.entries()) {
+      const id = `${t}-${f}`;
+      els.push(await sized(page, t, id, { x: 600, y: 100 + (i * 2 + j) * 330, ...(f === 'right' ? { isoFacing: 'right' } : {}) }));
+      els.push({ id: `T-${id}`, type: 'fc_process', name: 'T', x: 100, y: 100 + (i * 2 + j) * 330 + 40, width: 120, height: 60 });
+      flows.push({ id: `F-${id}`, sourceId: id, targetId: `T-${id}`, sourceAnchor: 'left', targetAnchor: 'right', curveStyle: 'orthogonal', name: '' });
+    }
+    await page.evaluate(([els, flows]) => { app.state.elements = els; app.state.flows = flows; app.refreshAppViewVisualWorkspace(); }, [els, flows]);
+    await page.evaluate((m) => app.setViewMode(m), view);
+    const res = await page.evaluate(() => app.state.flows.map((f) => {
+      const el = app.state.elements.find((e) => e.id === f.sourceId);
+      const a = app.getFcAnchorPoints(el.type, el.width, el.height, false, el);
+      const xs = a.map((p) => el.x + p.cx), ys = a.map((p) => el.y + p.cy);
+      const box = { l: Math.min(...xs) + 1, r: Math.max(...xs) - 1, t: Math.min(...ys) + 1, b: Math.max(...ys) - 1 };
+      const r = app.flowRoute(f), pts = [r.startPt, ...r.controlPoints, r.endPt];
+      // Sample every leg: no point strictly inside the footprint.
+      let inside = 0;
+      for (let i = 1; i < pts.length; i++) for (let k = 1; k < 20; k++) {
+        const x = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k / 20, y = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k / 20;
+        if (x > box.l && x < box.r && y > box.t && y < box.b) inside++;
+      }
+      const start = pts[0], first = pts[1];
+      return [f.id, inside, first[0] < start[0] - 1 && Math.abs(first[1] - start[1]) < 0.5, start[0] <= box.l + 1.5];
+    }));
+    res.forEach(([id, inside, leftwards, onLeft]) => {
+      expect(inside, `${view} ${id}: route crosses the source`).toBe(0);
+      expect(leftwards, `${view} ${id}: first leg heads left`).toBe(true);
+      expect(onLeft, `${view} ${id}: leaves from the footprint's left side`).toBe(true);
+    });
+  });
+}
+
+/** The footprint (the lowest box's drawn outline, z = 0) in the node box's own coordinates. */
+async function footprintBox(page, id) {
+  return page.evaluate((id) => {
+    const g = document.querySelector(`#layers-nodes-group > g[data-id="${id}"]`);
+    const path = g.querySelector('[data-iso-part="outline"]');   // the first box drawn: the bottom unit / the panel / the screen's foot
+    const nums = path.getAttribute('d').replace(/[ML]/g, ' ').trim().split(/[\s,]+/).map(Number);
+    const pts = []; for (let i = 2; i < nums.length - 2; i += 2) pts.push([nums[i], nums[i + 1]]);   // base points (the two top ends left out)
+    const gm = g.getCTM().inverse().multiply(path.getCTM()), svg = g.ownerSVGElement;
+    const q = pts.map(([x, y]) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(gm); });
+    return { l: Math.min(...q.map((p) => p.x)), r: Math.max(...q.map((p) => p.x)), t: Math.min(...q.map((p) => p.y)), b: Math.max(...q.map((p) => p.y)) };
+  }, id);
+}
+/** The whole model's ground rectangle (A × B at z = 0, the screen's too) in the node box's coordinates. */
+async function groundBox(page, id) {
+  return page.evaluate((id) => {
+    const el = app.state.elements.find((e) => e.id === id), pr = app.isoProjector(el.type, el.width, el.height, el), { N } = pr;
+    const q = [[0, 0], [N.A, 0], [0, N.B], [N.A, N.B]].map(([x, y]) => pr.P(x, y, 0));
+    return { l: Math.min(...q.map((p) => p.x)), r: Math.max(...q.map((p) => p.x)), t: Math.min(...q.map((p) => p.y)), b: Math.max(...q.map((p) => p.y)) };
+  }, id);
+}
+
+for (const view of ['ne-isometric', 'nw-isometric']) {
+  test(`${view}: a shape's footprint stays inside its node box for both facings, also with one or many units / rows`, async ({ page }) => {
+    await setup(page);
+    const els = [];
+    const variants = [];
+    for (const t of TYPES) {
+      variants.push([t, {}]);
+      if (t === 'iso_server') variants.push([t, { isoUnits: 1 }], [t, { isoUnits: 8 }]);
+      if (t === 'iso_panel') variants.push([t, { isoRows: TWO_ROWS.slice(0, 1) }], [t, { isoRows: Array.from({ length: 12 }, () => TWO_ROWS[0]) }]);
+    }
+    let n = 0;
+    for (const [t, extra] of variants) for (const f of FACINGS) {
+      const base = await sized(page, t, `v${n}`, { x: 100 + (n % 6) * 420, y: 100 + Math.floor(n / 6) * 700, ...(f === 'right' ? { isoFacing: 'right' } : {}) });
+      const el = { ...base, ...extra };
+      if (extra.isoUnits || extra.isoRows) el.height = await page.evaluate(([b, e]) => app.isoHeightFor(b, e), [base, el]);
+      els.push(el); n++;
+    }
+    await page.evaluate(([els]) => { app.state.elements = els; app.refreshAppViewVisualWorkspace(); }, [els]);
+    await page.evaluate((m) => app.setViewMode(m), view);
+    for (const el of els) {
+      const fb = await groundBox(page, el.id), drawn = await footprintBox(page, el.id);
+      // The drawn bottom outline lies within the ground rectangle (the check measures what is drawn).
+      expect(drawn.l >= fb.l - 1 && drawn.r <= fb.r + 1 && drawn.t >= fb.t - 1 && drawn.b <= fb.b + 1, `${el.id} ${JSON.stringify([drawn, fb])}`).toBe(true);
+      const info = `${view} ${el.type} ${el.isoFacing || 'left'} ${el.isoUnits || ''}${el.isoRows ? el.isoRows.length + ' rows' : ''} ${el.width}×${el.height}: ${JSON.stringify(fb)}`;
+      expect(fb.l, info).toBeGreaterThanOrEqual(-2);
+      expect(fb.t, info).toBeGreaterThanOrEqual(-2);
+      expect(fb.r, info).toBeLessThanOrEqual(el.width + 2);
+      expect(fb.b, info).toBeLessThanOrEqual(el.height + 2);
+    }
+  });
+}
+
+test('a turned screen in the isometric views: a marquee round the lower part of the drawn shape selects it; the footprint stays put as it turns back', async ({ page }) => {
+  await setup(page, [{ id: 'T', type: 'iso_screen', name: 'Console', x: 400, y: 200, width: 168, height: 215, isoFacing: 'right' }]);
+  await page.evaluate(() => app.setViewMode('ne-isometric'));
+  // The lowest strip of the drawn footprint, in canvas coordinates.
+  const fb = await groundBox(page, 'T');
+  await page.evaluate(([fb]) => { app.state.selectedElementIds = []; app.evaluateBoxSelectionIntersections(400 + fb.l - 5, 200 + fb.b - 12, fb.r - fb.l + 10, 20); }, [fb]);
+  expect(await page.evaluate(() => app.state.selectedElementIds)).toEqual(['T']);
+  // Units and rows still keep a turned shape's base (the 1.29.1 guarantee).
+  await page.evaluate(() => { app.state.elements.push({ id: 'S', type: 'iso_server', name: 'Stack', x: 900, y: 300, width: 140, height: 160, isoUnits: 3, isoFacing: 'right' }); app.refreshAppViewVisualWorkspace(); app.handleElementSelectionEvent('S'); });
+  for (const view of ['ne-isometric', 'nw-isometric']) {
+    await page.evaluate((m) => app.setViewMode(m), view);
+    await page.evaluate(() => app.handleElementSelectionEvent('S'));
+    const units = page.locator('#props-iso-units');
+    await units.fill('3'); await units.press('Enter');
+    const before = await footprint(page, 'S');
+    for (const k of ['8', '1', '3']) {
+      await units.fill(k); await units.press('Enter');
+      await expect(page.locator(`${nodeSel('S')} [data-iso-part="unit"]`)).toHaveCount(Number(k));
+      const after = await footprint(page, 'S');
+      expect(near(before, after), `${view} turned stack ${k}: ${JSON.stringify([before, after])}`).toBe(true);
+    }
+  }
+});
