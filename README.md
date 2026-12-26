@@ -325,6 +325,8 @@ The **Attack Paths & Trees** palette section follows MITRE Attack Flow and attac
 | **Screen / terminal** | Infrastructure (workstation) | – | Dot |
 | **Platform slab** | Infrastructure | – | Dot |
 
+- **Facing** (all four, in Properties): *Left* (default) puts the front (the stack's lights, the panel's rows, the screen, the platform's name) towards the lower left, *Right* towards the lower right, in the flat and both isometric views. Text on the shapes stays readable.
+- More units or rows make a stack or panel taller: its base stays in place and it grows upwards.
 - The **platform** is drawn behind other shapes and carries the shapes standing on it when you move it with the mouse or the arrow keys. It is not a trust boundary: use a trust zone for that.
 - Colours, the line width, resizing, locking, groups, copy and paste work as for the other shapes. The Markdown report lists each panel's rows as text, with the tone in words; Mermaid shows the shapes as plain nodes.
 
