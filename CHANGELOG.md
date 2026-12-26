@@ -5,6 +5,19 @@ Finding IDs (SEC-001, BUG-002, …) refer to the November 2026 audit report.
 
 ## Unreleased
 
+## 1.28.4
+
+### Fixed
+
+*   **Arrow keys no longer make a container collect shapes:** moving a mind map boundary cloud, a pool, lane or group frame with the arrow keys picked up every shape it slid over. It now carries only what was inside it when you started moving (a new burst of key presses, like a new mouse drag, takes what is inside then).
+*   **Space evenly around locked shapes:** a locked shape between the two ends is now a fixed point, and the other shapes are spaced evenly between the fixed points, instead of overlapping it.
+*   **Align with a cloud or container in the selection:** a selected shape inside a moving cloud or container is no longer carried along by it, so it ends up aligned.
+*   **Followed lines and a node whose check cannot run:** when the followed node's status check cannot run (its source was deleted, or it has none chosen) or is disabled, the line's own status check applies, the line stays visible, and the traffic no longer takes the node's no-data colour.
+*   **Cloud icons with a rule icon:** a cloud stencil shape whose matching rule sets an icon now stays an icon (coloured, no dot) instead of turning into a card.
+*   **Border colour on icon shapes:** a rule with only a border colour can be edited again (icons use the fill colour, else the border colour; the note says so).
+*   **Faster redraws on large live models:** lookups during a redraw and a live status update are cached, about 40 % faster with 800 nodes and flows that follow them.
+*   **Lint ignores git worktrees** (`.worktrees/`), which could make the lint check run out of buffer.
+
 ## 1.28.3
 
 ### Changed
