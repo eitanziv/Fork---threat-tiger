@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Threat Tiger - Threat Modeling With A Bite</title>
     <!-- Content-Security-Policy: the script hash is maintained by `npm run sync` (checked by tests/sync.spec.js). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aX0fBcRDEh1DmMeOPPSLkeKeL2rDySIAX6k5QqaawNk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mP4wJrF80onJ7g1OdXLjl96TqyTOls6MELYcN0+EaLQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- All assets are local (vendor/), so the app works offline. Versions are listed in vendor/README.md. -->
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link href="vendor/bootstrap-5.3.2/bootstrap.min.css" rel="stylesheet">
@@ -7196,7 +7196,8 @@ Orders DB,down,datastore,App,,,</pre></div>
             return out;
         }
         // New positions for boxes that move. Modes: left, center, right, top, middle, bottom (2+ boxes);
-        // hspace, vspace (3+): the outermost boxes stay put and the gaps between boxes become equal.
+        // hspace, vspace (3+): the outermost boxes stay put and the gaps between boxes become equal. Locked boxes
+        // (box.locked) stay put too: the boxes between two consecutive fixed boxes are spaced evenly within that segment.
         function computeAlignment(boxes, mode) {
             const out = new Map();
             const horizontal = ['left', 'center', 'right', 'hspace'].includes(mode);
@@ -7211,11 +7212,16 @@ Orders DB,down,datastore,App,,,</pre></div>
                 boxes = boxes.filter(o => !boxes.some(i => encloses(o, i)));
                 if (boxes.length < 3) return out;
                 const sorted = [...boxes].sort((a, b) => a[pos] - b[pos]);
-                const first = sorted[0], last = sorted[sorted.length - 1];
-                const span = last[pos] + last[size] - first[pos];
-                const gap = (span - sorted.reduce((s, b) => s + b[size], 0)) / (sorted.length - 1);
-                let at = first[pos] + first[size] + gap;
-                sorted.slice(1, -1).forEach(b => { set(b, at); at += b[size] + gap; });
+                const fixed = sorted.map((b, i) => i).filter(i => i === 0 || i === sorted.length - 1 || sorted[i].locked);
+                for (let k = 1; k < fixed.length; k++) {
+                    const seg = sorted.slice(fixed[k - 1], fixed[k] + 1);
+                    if (seg.length < 3) continue;
+                    const first = seg[0], last = seg[seg.length - 1];
+                    const span = last[pos] + last[size] - first[pos];
+                    const gap = (span - seg.reduce((s, b) => s + b[size], 0)) / (seg.length - 1);
+                    let at = first[pos] + first[size] + gap;
+                    seg.slice(1, -1).forEach(b => { set(b, at); at += b[size] + gap; });
+                }
                 return out;
             }
             if (boxes.length < 2) return out;
@@ -13565,7 +13571,13 @@ Orders DB,down,datastore,App,,,</pre></div>
                     const [dx, dy] = arrows[ev.key];
                     const ids = new Set(this.state.selectedElementIds.filter(id => !this.isPositionLocked(this.state.elements.find(e => e.id === id))));
                     if (!ids.size) return true;   // only locked shapes selected: nothing moves
-                    this.ttAddContainerContents(ids);   // as with the mouse: containers and boundary clouds carry their contents
+                    // As with the mouse: containers and boundary clouds carry their contents, found once per burst of key
+                    // presses (where the move began), so a cloud does not pick up every shape it slides over.
+                    const selKey = [...ids].sort().join('\n');
+                    if (!this.keyboardMoveCarry || this.keyboardMoveCarry.key !== selKey) {
+                        this.ttAddContainerContents(ids);
+                        this.keyboardMoveCarry = { key: selKey, ids: new Set(ids) };
+                    } else this.keyboardMoveCarry.ids.forEach(id => ids.add(id));
                     this.state.elements.filter(e => ids.has(e.id)).forEach(e => {
                         e.x += dx * step; e.y += dy * step;
                         if (e.x2 !== undefined && e.y2 !== undefined) { e.x2 += dx * step; e.y2 += dy * step; }
@@ -13574,7 +13586,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                     this.saveSessionToLocalStorage();
                     // One activity entry / undo step per burst of key presses.
                     clearTimeout(this.keyboardMoveTimer);
-                    this.keyboardMoveTimer = setTimeout(() => this.logEvent('CHANGE', `Moved ${ids.size} component(s) with the keyboard`), 600);
+                    this.keyboardMoveTimer = setTimeout(() => { this.keyboardMoveCarry = null; this.logEvent('CHANGE', `Moved ${ids.size} component(s) with the keyboard`); }, 600);
                     return true;
                 }
                 return false;
@@ -21330,24 +21342,30 @@ Orders DB,down,datastore,App,,,</pre></div>
             // Selected elements the align toolbar can move.
             alignableSelection() {
                 const ids = new Set(this.state.selectedElementIds || []);
-                return this.state.elements.filter(e => ids.has(e.id)).map(alignableBox).filter(Boolean);
+                return this.state.elements.filter(e => ids.has(e.id)).map(e => {
+                    const b = alignableBox(e);
+                    if (b && e.locked) b.locked = true;   // a fixed point for Space evenly (see computeAlignment)
+                    return b;
+                }).filter(Boolean);
             }
 
             // Aligns or distributes the selection (see computeAlignment); one undo step, none when nothing moves.
             alignSelection(mode) {
                 if (this.blockedByReviewMode('align shapes')) return 0;
-                const moves = computeAlignment(this.alignableSelection(), mode);
+                const alignable = this.alignableSelection();
+                const moves = computeAlignment(alignable, mode);
                 // Locked shapes count as references (align to them) but never move.
                 this.state.elements.forEach(e => { if (e.locked && moves.has(e.id)) moves.delete(e.id); });
                 if (moves.size === 0) return 0;
                 // A moved container or boundary cloud carries its contents by the same offset (contents found before
-                // anything moves; contents that are aligned themselves keep their own position).
+                // anything moves; contents that are part of the aligned selection keep their own position, moved or not).
+                const aligned = new Set(alignable.map(b => b.id));
                 const carried = new Map();
                 this.state.elements.forEach(box => {
                     const m = moves.get(box.id);
                     if (!m || !(LANE_CONTAINER_TYPES.has(box.type) || DIAGRAM_BACKDROP_TYPES.has(box.type))) return;
                     const inside = new Set([box.id]); this.ttAddContainerContents(inside); inside.delete(box.id);
-                    inside.forEach(id => { if (!moves.has(id) && !carried.has(id)) carried.set(id, { dx: m.x - box.x, dy: m.y - box.y }); });
+                    inside.forEach(id => { if (!aligned.has(id) && !carried.has(id)) carried.set(id, { dx: m.x - box.x, dy: m.y - box.y }); });
                 });
                 this.state.elements.forEach(e => {
                     const m = moves.get(e.id), c = carried.get(e.id);
