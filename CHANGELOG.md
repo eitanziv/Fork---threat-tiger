@@ -18,6 +18,7 @@ Finding IDs (SEC-001, BUG-002, …) refer to the November 2026 audit report.
 *   **Docker build:** the build context now includes `samples/` and `docs/help/`, which the Dockerfile copies (the build failed without them).
 *   **Help menu screenshot** is no longer shown squashed; a test now checks every Help screenshot's size.
 *   **Help screenshots** regenerated.
+*   **A 3D shape named only with spaces** no longer breaks fit-to-screen and PNG export.
 
 ## 1.28.4
 

@@ -475,3 +475,15 @@ test('performance: 40 eight-unit stacks and twelve-row panels render quickly', a
   }, rows);
   expect(ms).toBeLessThan(400);
 });
+
+test('a 3D shape whose name is only spaces keeps the diagram bounds finite and draws no caption backdrop', async ({ page }) => {
+  await openApp(page);
+  const r = await page.evaluate(() => {
+    app.state.elements.splice(0, app.state.elements.length, { id: 's', type: 'iso_server', name: '   ', x: 100, y: 100, width: 130, height: 160, isoUnits: 3 });
+    app.renderSvgDiagramElements();
+    const b = app.getIsometricBoundingBox ? app.getIsometricBoundingBox() : null;
+    return { b, bg: document.querySelectorAll('#layers-nodes-group [data-id="s"] [data-iso-part="caption-bg"]').length };
+  });
+  expect(r.bg).toBe(0);
+  if (r.b) for (const v of Object.values(r.b)) if (typeof v === 'number') expect(Number.isFinite(v)).toBe(true);
+});

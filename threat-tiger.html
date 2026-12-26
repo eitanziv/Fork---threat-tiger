@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Threat Tiger - Threat Modeling With A Bite</title>
     <!-- Content-Security-Policy: the script hash is maintained by `npm run sync` (checked by tests/sync.spec.js). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9DN4boC196B7DpSMWGAB2F9w6dNRuVFnTXggYsjJ1g0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+V8081Fx2yNvQ86x+Wu09RXVUxhOJoA+CZ9Kfsigi6Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- All assets are local (vendor/), so the app works offline. Versions are listed in vendor/README.md. -->
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -10627,7 +10627,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                         addPoint(el.x + w, el.y);
                         addPoint(el.x, el.y + h);
                         addPoint(el.x + w, el.y + h);
-                        if (isIsoType(el.type) && el.type !== 'iso_platform' && toText(el.name)) {   // the caption under the shape (renderIsoText): up to 2 lines
+                        if (isIsoType(el.type) && el.type !== 'iso_platform' && toText(el.name).trim()) {   // the caption under the shape (renderIsoText): up to 2 lines
                             const lines = this.wrapDiagramText(el.name, Math.max(w + 40, 120), 12).slice(0, 2), lw = Math.max(...lines.map(l => l.length)) * 12 * 0.62;
                             addPoint(el.x + w / 2 - lw / 2, el.y + h + 8 + lines.length * 15);
                             addPoint(el.x + w / 2 + lw / 2, el.y + h + 8 + lines.length * 15);
@@ -21453,6 +21453,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                 // Flat: under the box. Isometric: just in front of the footprint (the box is the flat picture's, much taller).
                 const pr = this.isoProjector(node.type, w, h, node), y0 = pr.view === 'flat' ? h + 14 : pr.P(pr.N.A / 2, pr.N.B, 0).y + 16;
                 const lines = this.wrapDiagramText(name, Math.max(w + 40, 120), 12).slice(0, 2);
+                if (!lines.length) return;   // a name of only spaces: no caption
                 // A soft backdrop in the canvas colour keeps the caption readable over a platform or any other shape.
                 let tw = Math.max(...lines.map(l => l.length)) * 7;
                 try {
