@@ -64,6 +64,11 @@ function poisonedModel() {
     s.elements.push({ id: 'el-cls', type: 'uml_class', name: P('clsname')[2], x: 4300, y: 0, width: 200, height: 160, umlAttributes: `${P('attr')[0]}\n${P('attr2')[1]}`, umlOperations: P('op')[2] });
     s.elements.push({ id: 'el-erd', type: 'erd_entity', name: P('erdname')[0], x: 4600, y: 0, width: 200, height: 120, erdRows: `PK ${P('pk')[0]}\nFK ${P('fk')[1]}\n${P('row')[2]}` });
     s.elements.push({ id: 'el-bpmn', type: 'bpmn_gateway_exclusive', name: P('gw')[1], x: 4900, y: 0, width: 60, height: 60 });
+    // 1.29 isometric data shapes: names, panel row text and tone, the stack count (and a forged live colour).
+    s.elements.push({ id: 'el-iso-srv', type: 'iso_server', name: P('isoSrv')[0], x: 5200, y: 0, width: 140, height: 160, isoUnits: P('isoUnits')[1], isoLight: P('isoLight')[1] });
+    s.elements.push({ id: 'el-iso-pan', type: 'iso_panel', name: P('isoPan')[1], x: 5400, y: 0, width: 150, height: 200, isoRows: [{ text: P('isoRow')[0], tone: P('isoTone')[1] }, { text: P('isoRow2')[2], tone: 'sensitive' }] });
+    s.elements.push({ id: 'el-iso-scr', type: 'iso_screen', name: P('isoScr')[2], x: 5600, y: 0, width: 170, height: 200 });
+    s.elements.push({ id: 'el-iso-plt', type: 'iso_platform', name: P('isoPlt')[0], x: 5000, y: 300, width: 420, height: 280 });
     // Live status: source names and fields, the check's key, rule values and labels.
     s.statusSources = [{ id: 'src-p', name: P('liveSrc')[0], kind: 'json', url: 'https://status.example.test/s.json', keyField: P('liveKf')[1], valueField: P('liveVf')[2], path: P('livePath')[0] }];
     byType('process').liveStatus = { enabled: true, check: { kind: 'source', sourceId: 'src-p', key: P('liveKey')[1] }, rules: [{ when: 'eq', value: P('liveVal')[0], label: P('liveLabel')[1], icon: P('liveIcon')[0], fill: P('liveFill')[2] }] };
@@ -153,6 +158,10 @@ function attributeContextModel() {
     s.elements.push({ id: 'el-at-step2', type: 'at_step', name: INJ[1], x: 4000, y: 3000, width: INJ[3], height: 80, atTactic: INJ[2], atTechnique: INJ[1], fcFillColor: INJ[3], fcStrokeColor: INJ[1], fcStrokeWidth: INJ[3] });
     s.elements.push({ id: 'el-fc-layers', type: 'fc_layers', name: INJ[2], x: 4900, y: 3000, width: 160, height: 100, depth3d: INJ[3], layerCount: INJ[1], layerThickness: INJ[0] });
     s.elements.push({ id: 'el-fc-sphere', type: 'fc_sphere', name: INJ[0], x: 5100, y: 3000, width: 100, height: 100, depth3d: INJ[2] });
+    s.elements.push({ id: 'el-iso-srv2', type: 'iso_server', name: INJ[1], x: 5300, y: 3000, width: 140, height: 160, isoUnits: INJ[3], isoLight: INJ[3], fcFillColor: INJ[3] });
+    s.elements.push({ id: 'el-iso-pan2', type: 'iso_panel', name: INJ[0], x: 5500, y: 3000, width: 150, height: 200, isoRows: [{ text: INJ[0], tone: INJ[1] }, { text: INJ[1], tone: 'safe' }, { text: INJ[2], tone: 'sensitive' }, { text: INJ[3], tone: INJ[3] }], fcStrokeColor: INJ[1] });
+    s.elements.push({ id: 'el-iso-scr2', type: 'iso_screen', name: INJ[2], x: 5700, y: 3000, width: 170, height: 200 });
+    s.elements.push({ id: 'el-iso-plt2', type: 'iso_platform', name: INJ[3], x: 5900, y: 3000, width: 420, height: 280, liveStatus: { enabled: true, check: { kind: 'source', sourceId: 'src-x', key: INJ[1] }, rules: [{ when: 'else', fill: INJ[3], label: INJ[0] }] } });
     s.elements.push({ id: 'el-at-cond2', type: 'at_condition', name: INJ[0], x: 4300, y: 3000, width: 180, height: 70, atOutcome: INJ[1] });
     s.elements.push({ id: 'el-at-and2', type: 'at_and', name: INJ[2], x: 4600, y: 3000, width: 90, height: 80 });
     // 1.20 node display: icon-only and circle-badge components with hostile colours, icon and display values.
@@ -338,6 +347,48 @@ test('payloads in git browse results, synced-model titles and imported diagrams 
     { id: 'f', shape: 'flow', source: { cell: 'p' }, target: { cell: 's' }, data: { name: INJ[2], description: INJ[3] } }] }] } };
   await page.evaluate(async (text) => { const r = await diagramFileToModel('x.json', new TextEncoder().encode(text)); app.importWorkspaceJsonText(JSON.stringify(r.model), 'x.json'); }, JSON.stringify(td));
   await page.evaluate(() => { const ids = app.state.elements.map(e => e.id); for (const id of ids) { app.state.selectedElementIds = [id]; app.refreshAppViewVisualWorkspace(); } app.state.selectedElementIds = []; app.state.selectedFlowId = app.state.flows[0].id; app.refreshAppViewVisualWorkspace(); app.renderPageTabs(); });
+  expect(await injectedNodes(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('payloads from Bitbucket and Gitea / Forgejo (repository descriptions, model titles, error texts) never inject markup', async ({ page }) => {
+  const errors = trackPageErrors(page);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const cors = { 'access-control-allow-origin': '*' };
+  const evilModel = JSON.stringify({ appVersion: '1.28.0', projectTitle: INJ[0], elements: [{ id: 'n1', type: 'process', name: INJ[1], x: 0, y: 0 }], flows: [], threats: [] });
+  const tip = 'c'.repeat(40);
+  await page.route('https://api.bitbucket.org/**', (route) => {
+    const req = route.request(), p = new URL(req.url()).pathname;
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': '*' } });
+    if (p === '/2.0/repositories/evil') return route.fulfill({ headers: cors, json: { values: [{ full_name: 'evil/models', mainbranch: { name: 'main' }, description: INJ[2] }, { full_name: INJ[3], mainbranch: { name: 'main' } }] } });
+    if (p === '/2.0/repositories/evil/models/refs/branches/main') return route.fulfill({ headers: cors, json: { name: 'main', target: { hash: tip } } });
+    if (p === `/2.0/repositories/evil/models/src/${tip}/`) return route.fulfill({ headers: cors, json: { values: [{ type: 'commit_file', path: 'a.json' }, { type: 'commit_directory', path: INJ[1] }] } });
+    if (p === `/2.0/repositories/evil/models/src/${tip}/a.json`) return route.fulfill({ headers: { ...cors, 'content-type': 'text/plain' }, body: evilModel });
+    return route.fulfill({ status: 418, headers: cors, json: { type: 'error', error: { message: INJ[0] } } });
+  });
+  await page.route('https://codeberg.org/api/v1/**', (route) => {
+    const req = route.request(), p = new URL(req.url()).pathname;
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': '*' } });
+    if (p === '/api/v1/users/evil/repos') return route.fulfill({ headers: cors, json: [{ full_name: 'evil/models', default_branch: 'main', description: INJ[3] }] });
+    return route.fulfill({ status: 500, headers: cors, json: { message: INJ[1] } });
+  });
+  await openApp(page, { session: demoSession() });
+  await page.evaluate(() => document.getElementById('btn-import-git').click());
+  await page.fill('#git-import-repo', 'https://bitbucket.org/evil');
+  await page.click('#btn-git-import-browse');
+  await expect(page.locator('#git-import-list')).toContainText(INJ[2]);
+  await expect(page.locator('#git-import-list button')).toHaveCount(1);   // a name that is not workspace/repository is left out
+  await page.locator('#git-import-list button').first().click();
+  await expect(page.locator('#git-import-list')).toContainText(INJ[0]);
+  // A server error text is shown as text.
+  await page.fill('#git-import-url', 'https://bitbucket.org/evil/other/src/main/x.json');
+  await page.click('#btn-git-import-go');
+  await expect(page.locator('#git-import-error')).toContainText(INJ[0]);
+  await page.fill('#git-import-repo', 'https://codeberg.org/evil');
+  await page.click('#btn-git-import-browse');
+  await expect(page.locator('#git-import-list')).toContainText(INJ[3]);
+  await page.locator('#git-import-list button').first().click();
+  await expect(page.locator('#git-import-status')).toContainText(INJ[1]);
   expect(await injectedNodes(page)).toEqual([]);
   expect(errors).toEqual([]);
 });

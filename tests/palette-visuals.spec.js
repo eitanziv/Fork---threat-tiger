@@ -222,7 +222,7 @@ test('diagram palette items use the same row style, preview size and label as th
     const ref = document.getElementById('pal-fc-process'), refSvg = ref.querySelector('svg');
     const items = [...document.querySelectorAll('#palette-diagrams-body .palette-item')];
     return {
-      count: items.length, total: Object.keys(DIAGRAM_SHAPES).length,
+      count: items.length, total: Object.values(DIAGRAM_SHAPES).filter((d) => d.group !== 'iso').length,   // 3D data shapes live in Data Nodes & Icons
       grids: document.querySelectorAll('#palette-diagrams-body .palette-grid-2, #palette-diagrams-body .palette-item-compact').length,
       refClass: ref.className, refSvg: [refSvg.getAttribute('width'), refSvg.getAttribute('height'), refSvg.getAttribute('class')],
       items: items.map((i) => { const s = i.querySelector('svg'), l = i.querySelector('.fw-semibold.small');

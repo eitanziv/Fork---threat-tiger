@@ -33,7 +33,7 @@ const CANVAS_ONLY = panels(false, false, false);
 
 // README grid image → the help shot it is copied from.
 const README_IMAGES = { 'overview.png': 'overview.png', 'profiles.png': 'settings-profiles.png', 'live-status.png': 'live-status.png',
-  '3d.png': '3d-ne.png', 'attack-tree.png': 'attack-tree.png', 'legend.png': 'legend-dialog.png', 'diagrams.png': 'c4-bpmn.png', 'status-file.png': 'status-file.png' };
+  '3d.png': '3d-ne.png', 'iso-shapes.png': 'iso-shapes.png', 'attack-tree.png': 'attack-tree.png', 'legend.png': 'legend-dialog.png', 'diagrams.png': 'c4-bpmn.png', 'status-file.png': 'status-file.png' };
 
 // ── Server ────────────────────────────────────────────────────────────────────
 function freePort() {
@@ -107,6 +107,16 @@ const THREE_D = session('3D shapes', [
   { id: 'pyr', type: 'fc_pyramid', name: 'Archive', x: 480, y: 300, width: 120, height: 120 },
   { id: 'lay', type: 'fc_layers', name: 'Storage', x: 680, y: 300, width: 140, height: 120, layerCount: 4 },
 ], [flow('d1', 'web', 'db'), flow('d2', 'db', 'dec')]);
+
+const ISO = session('3D data shapes', [
+  { id: 'plat', type: 'iso_platform', name: 'Production', x: 40, y: 180, width: 560, height: 300 },
+  { id: 'srv', type: 'iso_server', name: 'App servers', x: 110, y: 220, width: 130, height: 160, isoUnits: 3 },
+  { id: 'pan', type: 'iso_panel', name: 'Customer data', x: 330, y: 200, width: 150, height: 210, isoRows: [
+    { text: 'name@example.com', tone: 'sensitive' }, { text: 'Card number', tone: 'sensitive' }, { text: 'Country', tone: 'safe' }, { text: 'Order total', tone: 'neutral' }] },
+  { id: 'scr', type: 'iso_screen', name: 'Admin console', x: 700, y: 60, width: 150, height: 130 },
+  { id: 'anon', type: 'iso_panel', name: 'Anonymised', x: 700, y: 280, width: 150, height: 180, isoRows: [
+    { text: 'user-4821', tone: 'safe' }, { text: 'Region: EU', tone: 'safe' }, { text: 'Age band 20–29', tone: 'safe' }] },
+], [flow('i1', 'scr', 'srv'), flow('i2', 'pan', 'anon')]);
 
 const LIVE_RULES = [
   { when: 'eq', value: 'down|error', fill: '#dc3545', stroke: '#dc3545', icon: 'bi-x-octagon-fill', label: 'down' },
@@ -321,6 +331,13 @@ const SHOTS = {
     await save(page, '3d-flat', '.workspace-wrapper');
     await page.evaluate(() => app.setViewMode('ne-isometric')); await page.waitForTimeout(300); await fit(page, 0.92);
     await save(page, '3d-ne', '.workspace-wrapper');
+  },
+  async 'iso-shapes'(browser) {
+    const page = await newPage(browser, { width: 900, height: 560 });
+    await openApp(page, { model: ISO, profiles: CANVAS_ONLY }); await hideToolbar(page);
+    await page.evaluate(() => { app.setViewMode('ne-isometric'); app.clearActiveSelectionPointers(); }); await page.waitForTimeout(300);
+    await fit(page, 0.92);
+    await save(page, 'iso-shapes', '.workspace-wrapper');
   },
   async 'quick-add'(browser) {
     const page = await newPage(browser, { width: 900, height: 420 });

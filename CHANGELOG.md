@@ -5,6 +5,21 @@ Finding IDs (SEC-001, BUG-002, …) refer to the November 2026 audit report.
 
 ## Unreleased
 
+## 1.29.0
+
+### Added
+
+*   **3D data shapes** in Data Nodes & Icons, drawn in 3D in the flat view and standing up in the isometric views: a **server stack** (choose 1 to 8 units; live status colours its lights instead of a dot), a **data panel** (1 to 12 rows, each with text and a sensitive, safe or neutral mark, shown red, green or grey with a symbol), a **screen** and a **platform** slab that is drawn behind other shapes and carries what stands on it. All four are threat-model components with suggestions; Markdown reports list the panels' rows.
+*   **Git sync and import with Bitbucket Cloud and Gitea / Forgejo** (codeberg.org or a self-hosted server): sync, import from a link, the branch list and file browser, Browse a workspace or user, and the readable copy. Bitbucket signs in with your Atlassian email and an API token (or an access token alone); Gitea / Forgejo with a token. Conflicts are detected on every service, so nothing is overwritten unseen. A self-hosted Gitea or Forgejo must allow the app's address in its `[cors]` settings; the error message says how.
+*   **App icon:** the tiger's head as the home-screen icon (`apple-touch-icon.png`), the browser-tab icon (`favicon.ico`, 16 to 48 px) and an SVG favicon, built from one source by `scripts/make-icons.py`.
+
+### Fixed
+
+*   **Docker build:** the build context now includes `samples/` and `docs/help/`, which the Dockerfile copies (the build failed without them).
+*   **Help menu screenshot** is no longer shown squashed; a test now checks every Help screenshot's size.
+*   **Help screenshots** regenerated.
+*   **A 3D shape named only with spaces** no longer breaks fit-to-screen and PNG export.
+
 ## 1.28.4
 
 ### Fixed

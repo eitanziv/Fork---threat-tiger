@@ -4,7 +4,7 @@
 
 Threat Tiger is a single HTML file plus a few local assets. It needs no installation, no database and no internet connection, and it never sends your data anywhere: your architecture and threat assessments stay in your browser and in the files you export.
 
-**Current version: 1.28.4** (also shown in the app under Help & License). See [What's new](#whats-new-) and the [changelog](CHANGELOG.md).
+**Current version: 1.29.0** (also shown in the app under Help & License). See [What's new](#whats-new-) and the [changelog](CHANGELOG.md).
 
 A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tiger.html](https://jozeta.github.io/threat-tiger/threat-tiger.html)
 
@@ -16,6 +16,7 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 
 *   **Interactive architecture canvas**: drag and drop processes, data stores, external entities, trust zones and trust boundary lines, infrastructure nodes, steps, text, flowchart shapes, swimlanes and your own images, align or space out a selection evenly, organise shapes on layers you can hide or lock, split big models over pages with drill-down links, copy a shape's look with a format painter, see line jumps where flows cross, find your way around big diagrams with a minimap, and use about 5,500 icons: devices and security symbols, security and DevOps brands, tech and OS logos, official AWS, Azure, Microsoft Entra, Google Cloud and Kubernetes icons, Open Security Architecture icons (people, black and white hats, servers, firewalls, DevSecOps), Tabler and IBM Carbon network, security and infrastructure symbols, Red Hat icons, colour SaaS and developer logos and Font Awesome brands (see [their terms](vendor/stencils/README.md)). More than 200 icons (servers, code, web, infrastructure, databases, security, people). Change any node's type from **Properties** (for example process → data store, or rectangle → decision) without losing its name, flows or threats.
 *   **Attack trees, C4, UML, BPMN and ERD**: attack-tree and attack-flow shapes (ATT&CK tactics and techniques), ready-made security and platform nodes, and shapes for architecture and process diagrams; hide any palette section in Settings
+*   **3D data shapes**: server stacks (1–8 units), data panels with sensitive and safe rows, screens and platform slabs, drawn in isometric 3D and modelled as real components ([details](#3d-data-shapes-server-stacks-data-panels-screens-and-platforms))
 *   **Help guide**: a searchable manual in the app (☰ → Help, F1) with illustrations and screenshots
 *   **Build from status file**: turn a CSV, Google Sheet or JSON list of servers into a diagram that stays coloured by its status
 *   **Live status and traffic**: colour shapes and lines from a Google Sheet, a JSON feed or browser checks (web address, reachability, DNS) with your own rules, and animate traffic along data flows
@@ -27,7 +28,7 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 *   **Threat register**: likelihood × impact scoring, status and mitigation tracking, search and filters (severity, STRIDE category, status, "needs review"). Click a threat to jump to its component.
 *   **Insights**: summary tiles, open-risk heat map, STRIDE coverage per component, boundary crossings, model checks (unconnected components, duplicate names, …) and ranked attack paths from entry points to crown jewels, highlighted on the canvas and listed in the Markdown report.
 *   **Reviews and diagram clarity**: a review mode that freezes the layout while threats and properties stay editable, a title block (diagram level, version, status, author, date) and an automatic legend for the canvas, PNG and print, and elbow (right-angle) connectors.
-*   **Git sync**: save and load the model in a GitHub or GitLab repository (also self-hosted) with one button; the token is stored encrypted with your passphrase.
+*   **Git sync**: save and load the model in a GitHub, GitLab, Bitbucket Cloud or Gitea / Forgejo repository (also self-hosted, and codeberg.org) with one button; the token is stored encrypted with your passphrase.
 *   **Undo / redo**, automatic **History** snapshots, and an activity log.
 *   **Import / export**: JSON (full, or a git-friendly variant that diffs cleanly), Mermaid flowcharts (import: nodes become flowchart shapes, subgraphs trust zones, laid out automatically), CSV, Markdown report (with an embedded Mermaid diagram), Mermaid diagram, PNG and a print-ready report.
 *   **Keyboard and screen-reader friendly**, works on narrow screens, light and dark canvas themes, isometric views.
@@ -51,11 +52,20 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
     <td width="50%"><img src="docs/images/3d.png" alt="3D flowchart shapes in the north-east isometric view"><br><sub><b>3D and isometric:</b> any flowchart shape as a solid, plus spheres, cones, pyramids and stacked layers</sub></td>
     <td width="50%"><img src="docs/images/diagrams.png" alt="C4 and BPMN shapes on the canvas"><br><sub><b>C4, UML, BPMN and ERD:</b> architecture and process diagrams next to the threat model</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/iso-shapes.png" alt="A server stack and a data panel on a platform, an admin screen and an anonymised data panel, in the isometric view"><br><sub><b>3D data shapes:</b> server stacks, data panels with sensitive and safe rows, screens and platforms</sub></td>
+    <td width="50%"></td>
+  </tr>
 </table>
 
 ---
 
 ## What's new 🆕
+
+**1.29.0**
+*   **3D data shapes:** a server stack (1 to 8 units), a data panel with labelled rows marked sensitive, safe or neutral (1 to 12 rows), a screen and a platform that carries the shapes on it, in Data Nodes & Icons. They are threat-model components, drawn in 3D in every view; live status colours the server stack's lights.
+*   **Git sync with Bitbucket Cloud and Gitea / Forgejo** (codeberg.org or your own server), for syncing, importing from a link and browsing repositories.
+*   **Its own app icon:** the tiger's head on the home screen, in the browser tab and as an SVG favicon.
 
 **1.28.4**
 *   **Fixes:** moving a mind map cloud or a lane with the arrow keys no longer picks up shapes it passes over; *Space evenly* works around locked shapes; *Align* keeps selected shapes inside a moving cloud aligned; live status fixes for followed lines and cloud icons; faster redraws on large live models.
@@ -93,7 +103,7 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 **1.25.0** adds the canvas editing basics: a **right-click menu** (also <kbd>Shift</kbd>+<kbd>F10</kbd>), **select all** (<kbd>Ctrl/⌘</kbd>+<kbd>A</kbd>), **duplicate** (<kbd>Ctrl/⌘</kbd>+<kbd>D</kbd>), **groups** (<kbd>Ctrl/⌘</kbd>+<kbd>G</kbd>, saved with the model), **drawing order** (bring to front, send to back, one step forward or back) and **find** (<kbd>Ctrl/⌘</kbd>+<kbd>F</kbd>, across every page).
 
 **1.24.0**
-*   **Import a threat model from git:** ☰ → *Import threat model from git…*, paste the GitHub or GitLab link to a `.json` file, and it opens (public repositories need no token). See [Importing a model from GitHub or GitLab](#importing-a-model-from-github-or-gitlab).
+*   **Import a threat model from git:** ☰ → *Import threat model from git…*, paste the GitHub, GitLab, Bitbucket or Gitea / Forgejo link to a `.json` file, and it opens (public repositories need no token). See [Importing a model from git](#importing-a-model-from-git).
 *   **Readable copy sections:** choose what the git sync Markdown file holds: Diagram, Risk summary, Threats, Mitigations, Data flows, Components.
 *   **Settings in tabs:** *Visuals*, *Profiles*, *Live status* and *Sync*. The window sits near the top and keeps its size, so it no longer jumps when you switch tabs.
 *   **Six new icon sets** under Data Nodes & Icons (about 3,450 icons): *Security architecture (OSA)*, *Tabler (general)*, *IBM Carbon*, *Red Hat*, *SaaS & dev logos* and *Font Awesome brands*. Each loads when you open it, is classified so threat suggestions work, and can be hidden with ☰ → View → Icon sets or in a profile. Licences are in [vendor/stencils/README.md](vendor/stencils/README.md).
@@ -106,7 +116,7 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 
 **1.23.1:** the readable copy is now `README.md` by default (the repository's front page), and its name can be changed in Settings → Git sync → *Readable copy file*.
 
-**1.23.0** adds a **readable copy** to git sync: besides the JSON, Threat Tiger can also commit a Markdown file (`README.md` by default, name changeable in Settings) that GitHub and GitLab show as a page, with the Mermaid diagram drawn on top and (if you choose the full report) the risk summary, threats and mitigations below, like the printed report. See [Syncing with GitHub or GitLab](#syncing-with-github-or-gitlab).
+**1.23.0** adds a **readable copy** to git sync: besides the JSON, Threat Tiger can also commit a Markdown file (`README.md` by default, name changeable in Settings) that GitHub and GitLab show as a page, with the Mermaid diagram drawn on top and (if you choose the full report) the risk summary, threats and mitigations below, like the printed report. See [Syncing with git](#syncing-with-git).
 
 **1.22.1** fixes the format painter for processes, data stores, external entities and infrastructure: it now copies their display look (card, icon only, circle badge and colours), and says why when a paint changes nothing.
 
@@ -146,7 +156,7 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 - **3D:** a 3D checkbox for every flowchart shape, real isometric solids in the NE and NW views, and new sphere, cone, pyramid and stacked-layer shapes. The old Database and Cube items are now a 3D connector and a 3D process (older models convert automatically).
 - **Table** in Text Items, and swimlane-style **Pool, Vertical lanes, Group / frame** and **Phases** containers, all with the swimlane colour themes.
 
-**1.18.0** added **git sync with GitHub and GitLab** (see [Syncing with GitHub or GitLab](#syncing-with-github-or-gitlab)), a **desktop-style ☰ menu** whose View, Icon sets and Panel tabs open as flyout windows, **basic touch support**, a warning when another tab changes the same model, and fixes for all 50 issues from the November 2026 bug check (see the [changelog](CHANGELOG.md)).
+**1.18.0** added **git sync with GitHub and GitLab** (see [Syncing with git](#syncing-with-git)), a **desktop-style ☰ menu** whose View, Icon sets and Panel tabs open as flyout windows, **basic touch support**, a warning when another tab changes the same model, and fixes for all 50 issues from the November 2026 bug check (see the [changelog](CHANGELOG.md)).
 
 **1.17.0:** elbow connectors find their own way around shapes. Move a shape onto an elbow line and the line detours; move it away and the line straightens again. A flow never runs through its own two shapes.
 
@@ -186,12 +196,12 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 
 All other actions (import, export, reports, History, help) are in the **☰ menu** at the top right.
 
-### Importing a model from GitHub or GitLab
+### Importing a model from git
 
-1.  Copy the link to the `.json` file: its page (`https://github.com/owner/repo/blob/main/threat-model.json`, GitLab `https://gitlab.com/group/project/-/blob/main/threat-model.json`) or its raw link. Self-hosted GitLab and GitHub Enterprise links work too; a branch name containing `/` is not supported.
+1.  Copy the link to the `.json` file: its page (`https://github.com/owner/repo/blob/main/threat-model.json`, GitLab `https://gitlab.com/group/project/-/blob/main/threat-model.json`) or its raw link. Self-hosted GitLab and GitHub Enterprise links work too, and so do Bitbucket Cloud (`https://bitbucket.org/workspace/repo/src/main/threat-model.json`) and Gitea / Forgejo, on codeberg.org or your own server (`https://codeberg.org/owner/repo/src/branch/main/threat-model.json`). A branch name containing `/` is not supported.
 2.  Open **☰ → Import threat model from git…**, paste the link and press **Open**. Only the server in the link is contacted. The file is checked like any imported model and opened; your current model is saved to History first.
-3.  For a **private repository**, paste an access token that can read the file (used for that one download, never saved), or leave the field empty to use the token saved for that server under **Settings → Sync** (you are asked for its passphrase).
-4.  **Browse instead of pasting a link:** under *Or browse a repository* enter `owner/repository`, a GitHub user or organisation (choose one of their public repositories), or a GitLab project address, and press **Browse**. The Threat Tiger models in it are listed by title (JSON files are checked by content, likely names such as `*.threat-tiger.json` and `threat-model.json` first, at most 25 per repository); click one to open it.
+3.  For a **private repository**, paste an access token that can read the file (Bitbucket: `your-email:API-token`; used for that one download, never saved), or leave the field empty to use the token saved for that server under **Settings → Sync** (you are asked for its passphrase).
+4.  **Browse instead of pasting a link:** under *Or browse a repository* enter `owner/repository`, a GitHub user or organisation (choose one of their public repositories), or a repository's address on GitLab, GitHub Enterprise, Bitbucket or Gitea / Forgejo (a Bitbucket workspace or Gitea / Forgejo user address lists their repositories first), and press **Browse**. On a server that is not obviously GitLab, Threat Tiger asks GitLab's API first, then GitHub Enterprise's, then Gitea's. The Threat Tiger models in it are listed by title (JSON files are checked by content, likely names such as `*.threat-tiger.json` and `threat-model.json` first, at most 25 per repository); click one to open it.
 
 ### Importing a diagram from Threat Dragon, draw.io, Excalidraw or a picture
 
@@ -200,21 +210,25 @@ All other actions (import, export, reports, History, help) are in the **☰ menu
 3.  **Import** replaces the current model; the old one goes to History first.
 4.  **A plain picture** (screenshot, photo, whiteboard) has no diagram data. Press **Copy prompt**, paste the prompt and the picture into any AI chat, paste its Mermaid answer back and press **Open in Mermaid import**. Threat Tiger itself sends nothing; check the result, because an AI can misread arrows and dashed lines.
 
-### Syncing with GitHub or GitLab
+### Syncing with git
 
-1.  Create an access token: on GitHub a *fine-grained token* for the one repository with **Contents: Read and write**; on GitLab a personal or project access token with the **api** scope.
+1.  Create an access token:
+    - **GitHub:** a *fine-grained token* for the one repository with **Contents: Read and write**.
+    - **GitLab:** a personal or project access token with the **api** scope.
+    - **Bitbucket Cloud:** an Atlassian **API token** with the scopes **read:repository:bitbucket** and **write:repository:bitbucket**, used together with your Atlassian account email (app passwords stopped working in June 2026). A repository, project or workspace access token works too, without the email.
+    - **Gitea / Forgejo:** an access token with **write:repository**. A self-hosted server must allow requests from this page: in its `app.ini`, set `[cors]` `ENABLED = true` and `ALLOW_DOMAIN` to the address you open Threat Tiger at (codeberg.org already allows it).
 2.  Open **☰ → Settings… → Sync** and fill in **Git sync**:
-    - **Service:** GitHub or GitLab.
-    - **Server:** defaults to `https://api.github.com` or `https://gitlab.com`. For GitHub Enterprise use `https://your-host/api/v3`; for self-hosted GitLab use `https://your-host`.
-    - **Repository:** `owner/name` (GitLab: `group/subgroup/project`).
+    - **Service:** GitHub, GitLab, Bitbucket Cloud or Gitea / Forgejo.
+    - **Server:** defaults to `https://api.github.com`, `https://gitlab.com`, `https://api.bitbucket.org` (fixed) or `https://codeberg.org`. For GitHub Enterprise use `https://your-host/api/v3`; for self-hosted GitLab, Gitea or Forgejo use `https://your-host`.
+    - **Repository:** `owner/name` (GitLab: `group/subgroup/project`; Bitbucket: `workspace/repository`).
     - **Branch:** defaults to `main`. The list button next to it shows the repository's branches.
     - **File in the repository:** defaults to `threat-model.json`; folders work (`models/payments/threat-model.json`). The folder button next to it lists the repository's folders and JSON files: pick a file, or a folder to put `threat-model.json` in.
-    - **Also commit a readable copy (Markdown):** off by default. Also writes a Markdown file that GitHub and GitLab show with the diagram drawn. It is written fresh on every sync and never read back: edits made to it in the repository are overwritten, and an unchanged model makes no new commit. To change these settings later, change them and press **Connect** again (the token can stay empty).
+    - **Also commit a readable copy (Markdown):** off by default. Also writes a Markdown file that the repository's web pages show (GitHub, GitLab, Gitea and Forgejo draw the diagram). It is written fresh on every sync and never read back: edits made to it in the repository are overwritten, and an unchanged model makes no new commit. To change these settings later, change them and press **Connect** again (the token can stay empty).
     - **Readable copy file:** the path of that file in the repository, ending in `.md`; defaults to `README.md`, the repository's front page. It replaces any file with that name.
     - **Include in the readable copy:** any of **Diagram** (Mermaid; flows that cross a trust boundary are red), **Risk summary**, **Threats** (one block each: severity, risk score, likelihood and impact, status, description, mitigations), **Mitigations**, **Data flows** and **Components**; all are ticked by default and are written in that order, like the printed report.
-    - **Access token** and a **passphrase** (8+ characters) that encrypts the token in this browser.
+    - **Access token** (Bitbucket: also the **Atlassian account email**) and a **passphrase** (8+ characters) that encrypts them in this browser.
 3.  Press **Connect**. Threat Tiger checks that the token can open the repository, then shows the **⟳** sync button next to ☰.
-4.  Press **⟳** to sync. If only your copy changed, it is saved to the repository (as a commit in the git-friendly JSON format); if only the repository copy changed, it is loaded (your previous version goes to History); if both changed, you choose **Keep mine**, **Take theirs** or **Cancel**. After a reload, the first sync asks for your passphrase.
+4.  Press **⟳** to sync. Nothing is overwritten unseen: GitHub and Gitea / Forgejo check the file's version, GitLab its last commit and Bitbucket the branch's latest commit, so a change made in between stops the save (sync again). If only your copy changed, it is saved to the repository (as a commit in the git-friendly JSON format); if only the repository copy changed, it is loaded (your previous version goes to History); if both changed, you choose **Keep mine**, **Take theirs** or **Cancel**. After a reload, the first sync asks for your passphrase.
 
 **Several models:** every model you connect or sync is remembered in this browser (up to 20). With more than one, a **⌄** menu next to ⟳ switches between them: the open model goes to History, and if it has changes that are not synced you are asked first. **×** removes a model from the list.
 
@@ -300,6 +314,20 @@ The **Attack Paths & Trees** palette section follows MITRE Attack Flow and attac
 - **Entry point, Attack step, Asset / target, Condition, AND gate, OR gate, Goal, Countermeasure** and **Choke point** are diagram shapes. Connect them with flows to draw an attack tree (goal at the top, gates below) or an attack flow (steps left to right). An attack step takes an ATT&CK tactic and an optional technique ID (`T1566` or `T1566.001`), shown on the shape; a condition can be marked success or fail.
 - These shapes and the links between them get no STRIDE threats and are never data-flow steps in attack paths.
 
+### 3D data shapes: server stacks, data panels, screens and platforms
+
+**Data Nodes & Icons** has four shapes in the style of isometric infrastructure drawings. They are always drawn in 3D (in the flat view as well; in the isometric views they stand up) and they are real components, so they get threats, suggestions and status checks:
+
+| Shape | Threat library (recognised as) | Settings in Properties (default) | Status check |
+|---|---|---|---|
+| **Server stack** | Infrastructure (server / host) | *Units in the stack*, 1–8 (3); the shape grows or shrinks with them | The units' lights take the status colour (no dot); the status text is the shape's tooltip |
+| **Data panel** | Data store | 1–12 rows (4 examples), each with a text of up to 60 characters and a tone: *Sensitive* (red, !), *Safe* (green, ✓) or *Neutral*; the name is the caption | Dot |
+| **Screen / terminal** | Infrastructure (workstation) | – | Dot |
+| **Platform slab** | Infrastructure | – | Dot |
+
+- The **platform** is drawn behind other shapes and carries the shapes standing on it when you move it with the mouse or the arrow keys. It is not a trust boundary: use a trust zone for that.
+- Colours, the line width, resizing, locking, groups, copy and paste work as for the other shapes. The Markdown report lists each panel's rows as text, with the tone in words; Mermaid shows the shapes as plain nodes.
+
 ### Reviewing a model
 
 - **Review mode:** **☰ → View → Review mode (freeze layout)**. Shapes can still be selected, so names, properties, threats and mitigations stay editable, but nothing can be moved, resized, added, deleted, pasted or aligned, and flows can't be bent or reconnected. The setting is saved with the model (default: off). Click the **Review mode** badge in the header to turn it off.
@@ -357,6 +385,8 @@ npm test           # end-to-end tests in your installed Microsoft Edge
 npm run serve      # http://127.0.0.1:4173/threat-tiger.html
 npm run sync       # run after editing the script or threat_templates.json
 ```
+
+The app icon (`favicon.ico`, `icons/favicon.svg`, `apple-touch-icon.png`) is made from the source `icons/icon-1024.png`, which is the tiger's head from the logo; `python3 scripts/make-icons.py` (needs Pillow) rebuilds them all.
 
 `npm run sync` updates the parts of `threat-tiger.html` that are generated: the Content-Security-Policy hash of the inline script and the embedded copy of the templates. It also verifies the vendored files against `vendor/checksums.json`. The tests fail if you forget to run it.
 
