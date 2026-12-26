@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Threat Tiger - Threat Modeling With A Bite</title>
     <!-- Content-Security-Policy: the script hash is maintained by `npm run sync` (checked by tests/sync.spec.js). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-B7fRwrSjo1uAZ56gcTee7VnUWRAc3Gk5xWpyYG5LZo4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V/lXoUQ9Rhjgu0fVfCz3OyNQDkTWfMdS5Ltr6eQNNBE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- All assets are local (vendor/), so the app works offline. Versions are listed in vendor/README.md. -->
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -4675,7 +4675,7 @@
                     <!-- /Live status -->
                     </div>
                     <div class="tab-pane" id="settings-pane-sync" role="tabpanel" aria-labelledby="settings-tab-sync" tabindex="0">
-                    <h6 class="fw-bold mb-1"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Git sync (GitHub / GitLab)<button type="button" class="tt-help-link" data-help-open="git-sync" aria-label="Help: Git sync" title="Help: Git sync"><i class="bi bi-question-circle" aria-hidden="true"></i></button></h6>
+                    <h6 class="fw-bold mb-1"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Git sync (GitHub, GitLab, Bitbucket, Gitea / Forgejo)<button type="button" class="tt-help-link" data-help-open="git-sync" aria-label="Help: Git sync" title="Help: Git sync"><i class="bi bi-question-circle" aria-hidden="true"></i></button></h6>
                     <p class="small text-muted mb-2">Save this model to a file in a repository and load it from there with the sync button next to ☰.
                         Server, repository, branch and file are saved in the model and its exports, so a colleague only needs their own token.
                         The token stays in this browser, encrypted with your passphrase. Sync sends the model to the server you enter here.</p>
@@ -4686,15 +4686,18 @@
                                 <select class="form-select form-select-sm shadow-none" id="git-provider">
                                     <option value="github">GitHub</option>
                                     <option value="gitlab">GitLab</option>
+                                    <option value="bitbucket">Bitbucket Cloud</option>
+                                    <option value="gitea">Gitea / Forgejo</option>
                                 </select>
                             </div>
                             <div class="col-7">
                                 <label class="form-label small text-muted mb-1" for="git-host">Server (API address)</label>
-                                <input type="url" class="form-control form-control-sm shadow-none" id="git-host" placeholder="https://api.github.com" spellcheck="false">
+                                <input type="url" class="form-control form-control-sm shadow-none" id="git-host" placeholder="https://api.github.com" spellcheck="false" aria-describedby="git-host-help">
+                                <div class="form-text extra-small d-none" id="git-host-help"></div>
                             </div>
                             <div class="col-12">
                                 <label class="form-label small text-muted mb-1" for="git-repo">Repository</label>
-                                <input type="text" class="form-control form-control-sm shadow-none" id="git-repo" placeholder="owner/repository (GitLab: group/subgroup/project)" spellcheck="false">
+                                <input type="text" class="form-control form-control-sm shadow-none" id="git-repo" placeholder="owner/repository (GitLab: group/subgroup/project; Bitbucket: workspace/repository)" spellcheck="false">
                             </div>
                             <div class="col-5">
                                 <label class="form-label small text-muted mb-1" for="git-branch">Branch</label>
@@ -4720,7 +4723,7 @@
                                     <input class="form-check-input" type="checkbox" id="git-readable" aria-describedby="git-readable-help">
                                     <label class="form-check-label small" for="git-readable">Also commit a readable copy (Markdown)</label>
                                 </div>
-                                <div class="form-text extra-small mt-0" id="git-readable-help">A Markdown file that GitHub and GitLab show as a page with the diagram drawn; README.md is the repository's front page.
+                                <div class="form-text extra-small mt-0" id="git-readable-help">A Markdown file that the repository's web pages show as a page (GitHub, GitLab, Gitea and Forgejo draw the diagram); README.md is the repository's front page.
                                     It is written fresh on every sync and never read back, so it replaces any file with that name and changes made to it in the repository are overwritten.</div>
                             </div>
                             <div class="col-12 git-readable-opts">
@@ -4736,11 +4739,18 @@
                                     <div class="form-check form-check-inline small mb-0"><input class="form-check-input" type="checkbox" id="git-readable-sec-flows" value="flows" checked><label class="form-check-label" for="git-readable-sec-flows">Data flows</label></div>
                                     <div class="form-check form-check-inline small mb-0"><input class="form-check-input" type="checkbox" id="git-readable-sec-components" value="components" checked><label class="form-check-label" for="git-readable-sec-components">Components</label></div>
                             </fieldset>
+                            <div class="col-12 d-none" id="git-user-wrap">
+                                <label class="form-label small text-muted mb-1" for="git-user">Atlassian account email</label>
+                                <input type="email" class="form-control form-control-sm shadow-none" id="git-user" autocomplete="off" spellcheck="false" aria-describedby="git-user-help">
+                                <div class="form-text extra-small" id="git-user-help">Signs in with the API token below; saved with the token, encrypted. Leave empty for a repository, project or workspace access token.</div>
+                            </div>
                             <div class="col-12">
                                 <label class="form-label small text-muted mb-1" for="git-token">Access token</label>
                                 <input type="password" class="form-control form-control-sm shadow-none" id="git-token" autocomplete="off" spellcheck="false" aria-describedby="git-token-help">
                                 <div class="form-text extra-small" id="git-token-help">GitHub: a fine-grained token for this repository with <em>Contents: Read and write</em>.
-                                    GitLab: a personal or project access token with the <em>api</em> scope. Leave empty to keep the token already saved for this server.</div>
+                                    GitLab: a personal or project access token with the <em>api</em> scope.
+                                    Bitbucket: an Atlassian API token with the scopes <em>read:repository:bitbucket</em> and <em>write:repository:bitbucket</em> (app passwords no longer work), or a repository access token.
+                                    Gitea / Forgejo: an access token with <em>write:repository</em>. Leave empty to keep the token already saved for this server.</div>
                             </div>
                             <div class="col-6">
                                 <label class="form-label small text-muted mb-1" for="git-passphrase">Passphrase (8+ characters)</label>
@@ -4780,18 +4790,18 @@
                     <label class="form-label small fw-semibold mb-1" for="git-import-url">Link to the JSON file</label>
                     <input type="url" class="form-control form-control-sm shadow-none" id="git-import-url" spellcheck="false" required aria-describedby="git-import-help"
                         placeholder="https://github.com/owner/repo/blob/main/threat-model.json">
-                    <div class="form-text extra-small" id="git-import-help">Paste the file's address from GitHub or GitLab (also self-hosted GitLab or GitHub Enterprise): the normal page link or the raw link.
+                    <div class="form-text extra-small" id="git-import-help">Paste the file's address from GitHub, GitLab, Bitbucket Cloud, or Gitea / Forgejo (codeberg.org or your own server; also self-hosted GitLab and GitHub Enterprise): the normal page link or the raw link.
                         The file is downloaded from that server only, checked like any imported model, and opened; your current model is saved to History first.</div>
                     <label class="form-label small fw-semibold mb-1 mt-3" for="git-import-token">Access token <span class="fw-normal text-muted">(only for a private repository)</span></label>
                     <input type="password" class="form-control form-control-sm shadow-none" id="git-import-token" autocomplete="off" spellcheck="false" aria-describedby="git-import-token-help">
-                    <div class="form-text extra-small" id="git-import-token-help">Used once for this download and not saved. Leave empty for a public repository, or to use the token saved for this server in Settings → Sync.</div>
+                    <div class="form-text extra-small" id="git-import-token-help">Used once for this download and not saved. Leave empty for a public repository, or to use the token saved for this server in Settings → Sync. Bitbucket: <code>your-email:API-token</code>, or a repository access token.</div>
                     <hr class="my-3">
                     <label class="form-label small fw-semibold mb-1" for="git-import-repo">Or browse a repository</label>
                     <div class="input-group input-group-sm">
-                        <input type="text" class="form-control form-control-sm shadow-none" id="git-import-repo" spellcheck="false" aria-describedby="git-import-repo-help" placeholder="owner/repository, a GitHub user, or a GitLab / GitHub Enterprise address">
+                        <input type="text" class="form-control form-control-sm shadow-none" id="git-import-repo" spellcheck="false" aria-describedby="git-import-repo-help" placeholder="owner/repository, a GitHub user, or a repository, user or workspace address">
                         <button type="button" class="btn btn-outline-primary" id="btn-git-import-browse"><i class="bi bi-search me-1" aria-hidden="true"></i>Browse</button>
                     </div>
-                    <div class="form-text extra-small" id="git-import-repo-help">GitHub: <code>owner/repository</code>, or a user or organisation name to choose one of their public repositories. GitLab (also self-hosted) or GitHub Enterprise: the project's address, e.g. <code>https://gitlab.example.com/group/project</code>. The Threat Tiger models in it are listed; the token above is used for private ones.</div>
+                    <div class="form-text extra-small" id="git-import-repo-help">GitHub: <code>owner/repository</code>, or a user or organisation name to choose one of their public repositories. GitLab (also self-hosted), GitHub Enterprise, Bitbucket or Gitea / Forgejo: the repository's address, e.g. <code>https://gitlab.example.com/group/project</code> or <code>https://codeberg.org/owner/repository</code>, or a Bitbucket workspace or Gitea / Forgejo user to choose a repository. The Threat Tiger models in it are listed; the token above is used for private ones.</div>
                     <div class="small text-muted mt-2" id="git-import-status" aria-live="polite"></div>
                     <div class="list-group small mt-1 git-browse-list" id="git-import-list"></div>
                     <div class="alert alert-danger small py-2 px-2 mt-3 mb-0 d-none" id="git-import-error" role="alert"></div>
@@ -5951,10 +5961,10 @@ Orders DB,down,datastore,App,,,</pre></div>
     <div class="tt-help-kicker">Files &amp; sync</div>
     <h3 id="help-h-git-import" tabindex="-1"><i class="bi bi-cloud-download" aria-hidden="true"></i>Import a threat model from git</h3>
     <ol class="tt-help-steps">
-        <li><strong>Copy the file's link</strong> on GitHub or GitLab: the page of the <code>.json</code> file (<code>…/blob/main/threat-model.json</code>, GitLab <code>…/-/blob/main/…</code>) or its raw link. Self-hosted GitLab and GitHub Enterprise work too.</li>
+        <li><strong>Copy the file's link</strong> on GitHub, GitLab, Bitbucket Cloud or Gitea / Forgejo: the page of the <code>.json</code> file (<code>…/blob/main/threat-model.json</code>, GitLab <code>…/-/blob/main/…</code>, Bitbucket <code>…/src/main/…</code>, Gitea / Forgejo <code>…/src/branch/main/…</code>) or its raw link. Self-hosted GitLab, GitHub Enterprise, Gitea and Forgejo work too, and so does codeberg.org.</li>
         <li><strong>☰ → Import threat model from git…</strong>, paste the link and press <em>Open</em>. The file is downloaded from that server only, checked like any imported model and opened; your current model goes to History first.</li>
-        <li><strong>A private repository</strong> needs an access token that can read it: paste it in the dialog (used once, not saved), or leave it empty to use the token saved for that server in Settings → Sync (you are asked for its passphrase).</li>
-        <li><strong>Don't know the file?</strong> Under <em>Or browse a repository</em> enter <code>owner/repository</code>, a GitHub user or organisation (to pick one of their public repositories), or a GitLab project's address, and press <em>Browse</em>. The Threat Tiger models in it are listed with their title; click one to open it. JSON files are checked by their content, likely names first (<code>*.threat-tiger.json</code>, <code>threat-model.json</code>), at most 25 per repository.</li>
+        <li><strong>A private repository</strong> needs an access token that can read it: paste it in the dialog (used once, not saved; Bitbucket: <code>your-email:API-token</code>), or leave it empty to use the token saved for that server in Settings → Sync (you are asked for its passphrase).</li>
+        <li><strong>Don't know the file?</strong> Under <em>Or browse a repository</em> enter <code>owner/repository</code>, a GitHub user or organisation (to pick one of their public repositories), or a repository's address on GitLab, GitHub Enterprise, Bitbucket or Gitea / Forgejo (a Bitbucket workspace or a Gitea / Forgejo user lists their repositories first), and press <em>Browse</em>. The Threat Tiger models in it are listed with their title; click one to open it. JSON files are checked by their content, likely names first (<code>*.threat-tiger.json</code>, <code>threat-model.json</code>), at most 25 per repository.</li>
     </ol>
 </section>
 
@@ -5971,15 +5981,16 @@ Orders DB,down,datastore,App,,,</pre></div>
 
 <section class="tt-help-section" id="help-git-sync" aria-labelledby="help-h-git-sync">
     <div class="tt-help-kicker">Files &amp; sync</div>
-    <h3 id="help-h-git-sync" tabindex="-1"><i class="bi bi-git" aria-hidden="true"></i>Git sync with GitHub or GitLab</h3>
+    <h3 id="help-h-git-sync" tabindex="-1"><i class="bi bi-git" aria-hidden="true"></i>Git sync with GitHub, GitLab, Bitbucket or Gitea / Forgejo</h3>
     <ol class="tt-help-steps">
-        <li><strong>Create an access token:</strong> on GitHub a fine-grained token for the one repository with <em>Contents: Read and write</em>; on GitLab a personal or project token with the <em>api</em> scope.</li>
+        <li><strong>Create an access token:</strong> on GitHub a fine-grained token for the one repository with <em>Contents: Read and write</em>; on GitLab a personal or project token with the <em>api</em> scope; on Bitbucket Cloud an Atlassian API token with <em>read:repository:bitbucket</em> and <em>write:repository:bitbucket</em>, entered with your Atlassian account email (or a repository access token, without the email); on Gitea / Forgejo a token with <em>write:repository</em>.</li>
+        <li><strong>Your own Gitea or Forgejo server</strong> must allow requests from this page, or every request fails with <em>Could not reach</em>: its administrator sets <code>[cors]</code> <code>ENABLED = true</code> and <code>ALLOW_DOMAIN</code> (this page's address) in <code>app.ini</code> and restarts it. codeberg.org already allows it.</li>
         <li><strong>Branch and file:</strong> the <i class="bi bi-list-ul" aria-hidden="true"></i> button next to <em>Branch</em> lists the repository's branches, and <i class="bi bi-folder2-open" aria-hidden="true"></i> next to <em>File in the repository</em> lists its folders and JSON files: pick a file to sync to it, or a folder to keep <code>threat-model.json</code> in it. They use the token you typed, or the one already unlocked; a public repository needs none.</li>
         <li><strong>Several models:</strong> every model you connect or sync is remembered in this browser. When there is more than one, a <i class="bi bi-chevron-down" aria-hidden="true"></i> menu next to ⟳ switches between them (the open model goes to History; with changes that are not synced you are asked first). <i class="bi bi-x-lg" aria-hidden="true"></i> removes one from the list.</li>
-        <li><strong>Fill in</strong> ☰ → Settings… → <em>Sync</em>: service, server (defaults to <code>https://api.github.com</code> or <code>https://gitlab.com</code>; GitHub Enterprise <code>https://host/api/v3</code>), repository (<code>owner/name</code>, GitLab <code>group/subgroup/project</code>), branch (<code>main</code>), file (<code>threat-model.json</code>), the token and a passphrase (8+ characters) that encrypts it.</li>
+        <li><strong>Fill in</strong> ☰ → Settings… → <em>Sync</em>: service, server (defaults to <code>https://api.github.com</code>, <code>https://gitlab.com</code>, <code>https://api.bitbucket.org</code> (fixed) or <code>https://codeberg.org</code>; GitHub Enterprise <code>https://host/api/v3</code>; your own GitLab, Gitea or Forgejo <code>https://host</code>), repository (<code>owner/name</code>, GitLab <code>group/subgroup/project</code>, Bitbucket <code>workspace/repository</code>), branch (<code>main</code>), file (<code>threat-model.json</code>), the token and a passphrase (8+ characters) that encrypts it.</li>
         <li><strong>Connect.</strong> Threat Tiger checks that the token can open the repository, then shows the ⟳ button next to ☰.</li>
         <li><strong>Press ⟳ to sync.</strong> After a reload, the first sync asks for your passphrase.</li>
-        <li><strong>Optional, a readable copy:</strong> tick <em>Also commit a readable copy (Markdown)</em> to also write a Markdown file to the repository (<code>README.md</code> by default, so it is the repository's front page; change it under <em>Readable copy file</em>) that GitHub and GitLab show as a page with the diagram drawn. Under <em>Include in the readable copy</em> choose the sections: Diagram, Risk summary, Threats, Mitigations, Data flows and Components; they are written in that order, like the printed report. It is written fresh on every sync and never read back, so it replaces any file with that name and edits made to it in the repository are overwritten; an unchanged model makes no new commit.</li>
+        <li><strong>Optional, a readable copy:</strong> tick <em>Also commit a readable copy (Markdown)</em> to also write a Markdown file to the repository (<code>README.md</code> by default, so it is the repository's front page; change it under <em>Readable copy file</em>) that the repository's web pages show (GitHub, GitLab, Gitea and Forgejo draw the diagram). Under <em>Include in the readable copy</em> choose the sections: Diagram, Risk summary, Threats, Mitigations, Data flows and Components; they are written in that order, like the printed report. It is written fresh on every sync and never read back, so it replaces any file with that name and edits made to it in the repository are overwritten; an unchanged model makes no new commit.</li>
     </ol>
     <figure class="tt-help-fig">
         <svg viewBox="0 0 760 200" role="img" aria-labelledby="help-ill-git-t help-ill-git-d">
@@ -8574,10 +8585,15 @@ Orders DB,down,datastore,App,,,</pre></div>
         }
         // ── end title block & legend settings ──
 
-        // ── Git sync (GitHub / GitLab) ───────────────────────────────────────────
+        // ── Git sync (GitHub / GitLab / Bitbucket Cloud / Gitea and Forgejo) ──────
         // The model stores where it syncs to (no secrets). The access token is kept per server in localStorage,
         // encrypted with AES-GCM under a key derived from the user's passphrase (PBKDF2-SHA-256), and in memory once unlocked.
-        const GIT_PROVIDERS = { github: { label: 'GitHub', host: 'https://api.github.com' }, gitlab: { label: 'GitLab', host: 'https://gitlab.com' } };
+        // host: the API address (GitHub, Bitbucket) or the server's web address (GitLab, Gitea / Forgejo: the API is under it).
+        // fixedHost: Bitbucket Cloud has one API server; Bitbucket Data Center is a different API and is not supported.
+        const GIT_PROVIDERS = {
+            github: { label: 'GitHub', host: 'https://api.github.com' }, gitlab: { label: 'GitLab', host: 'https://gitlab.com' },
+            bitbucket: { label: 'Bitbucket', host: 'https://api.bitbucket.org', fixedHost: true }, gitea: { label: 'Gitea / Forgejo', host: 'https://codeberg.org' }
+        };
         const GIT_SECRETS_KEY = 'git_sync_secrets', GIT_STATE_KEY = 'git_sync_state', GIT_APPROVED_KEY = 'git_sync_approved', GIT_KDF_ITERATIONS = 310000;
         const GIT_TARGETS_KEY = 'git_sync_targets', GIT_MODEL_CHECKS = 25;   // the models this browser synced (for the switch menu next to Sync)
         /** Is this parsed JSON a Threat Tiger model (quick check before the full normalizeSession)? */
@@ -8592,12 +8608,14 @@ Orders DB,down,datastore,App,,,</pre></div>
                 const u = new URL(toText(raw.host).trim() || GIT_PROVIDERS[provider].host);
                 if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) return null;
                 host = (u.origin + u.pathname).replace(/\/+$/, '');
+                if (provider === 'gitea') host = host.replace(/\/api\/v1$/i, '');   // the API address typed by mistake: the server is above it
             } catch { return null; }
+            if (GIT_PROVIDERS[provider].fixedHost && host !== GIT_PROVIDERS[provider].host) return null;
             if (host.length > 200) return null;
             const repo = toText(raw.repo).trim(), branch = toText(raw.branch).trim() || 'main', path = toText(raw.path).trim() || 'threat-model.json';
             const segs = repo.split('/');
             if (repo.length > 200 || !segs.every(x => /^[A-Za-z0-9_.-]+$/.test(x) && x !== '.' && x !== '..')) return null;
-            if (provider === 'github' ? segs.length !== 2 : (segs.length < 2 || segs.length > 20)) return null;
+            if (provider === 'gitlab' ? (segs.length < 2 || segs.length > 20) : segs.length !== 2) return null;   // GitLab has groups; the others owner/name
             if (branch.length > 100 || !/^[A-Za-z0-9._/-]+$/.test(branch) || branch.includes('..') || /^[/-]|\/$/.test(branch)) return null;
             const parts = path.split('/');
             if (path.length > 200 || !/\.json$/i.test(path) || !parts.every(x => /^[A-Za-z0-9 _.-]+$/.test(x) && x !== '.' && x !== '..' && x.trim() === x)) return null;
@@ -9112,32 +9130,68 @@ Orders DB,down,datastore,App,,,</pre></div>
         }
 
         class GitSyncError extends Error { constructor(message, kind = 'error') { super(message); this.kind = kind; } }
-        async function gitFetch(cfg, token, url, { method = 'GET', body } = {}) {
+        /** A self-hosted Gitea / Forgejo answers other web pages only when its administrator allows it (app.ini [cors]). */
+        const GIT_GITEA_CORS_HINT = 'A self-hosted Gitea or Forgejo server only answers requests from other web pages when its administrator turns this on: in app.ini, section [cors], set ENABLED = true and ALLOW_DOMAIN to this page\'s address, then restart the server.';
+        /**
+         * One API request. JSON bodies go as JSON, form (URLSearchParams) as application/x-www-form-urlencoded (Bitbucket's
+         * commit API). Never follows a redirect and never sends cookies. Returns { status, ok, data (parsed JSON or null),
+         * text (the raw answer), rateLimited, next (the next page's address on the same server, or null) }.
+         */
+        async function gitFetch(cfg, token, url, { method = 'GET', body, form } = {}) {
             const headers = cfg.provider === 'github' ? { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } : {};
-            if (token) { if (cfg.provider === 'github') headers.Authorization = `Bearer ${token}`; else headers['PRIVATE-TOKEN'] = token; }   // none: public repositories
+            if (token) {   // none: public repositories
+                if (cfg.provider === 'github') headers.Authorization = `Bearer ${token}`;
+                else if (cfg.provider === 'gitlab') headers['PRIVATE-TOKEN'] = token;
+                else if (cfg.provider === 'gitea') headers.Authorization = `token ${token}`;
+                // Bitbucket: "email:API token" is Basic auth (an Atlassian API token); a token alone is a repository,
+                // project or workspace access token, sent as Bearer.
+                else headers.Authorization = token.includes(':') ? `Basic ${utf8ToBase64(token)}` : `Bearer ${token}`;
+            }
             if (body) headers['Content-Type'] = 'application/json';
-            let res;
-            try { res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error' }); }
-            catch { throw new GitSyncError(`Could not reach ${new URL(url).host}. Check the server address and your connection, and that the server accepts requests from this page.`, 'network'); }
+            if (form) headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8';
+            let res, text = '';
+            try {
+                res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : form ? form.toString() : undefined, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error' });
+                text = await res.text();
+            } catch {
+                throw new GitSyncError(`Could not reach ${new URL(url).host}. Check the server address and your connection, and that the server accepts requests from this page.${cfg.provider === 'gitea' ? ` ${GIT_GITEA_CORS_HINT}` : ''}`, 'network');
+            }
             let data = null;
-            try { data = await res.json(); } catch { /* not JSON */ }
+            try { data = JSON.parse(text); } catch { /* not JSON (a raw file from Bitbucket, or an error page) */ }
+            const msg = gitErrorText(data);
             // GitHub answers a spent rate limit with 403 (or 429); that is not a token problem.
-            const rateLimited = res.status === 429 || (res.status === 403 && (res.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(toText(data && data.message))));
-            // The next page of a list (RFC 8288 Link header, GitHub and GitLab), only on the same server.
+            const rateLimited = res.status === 429 || (res.status === 403 && (res.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(msg)));
+            // The next page of a list, only on the same server: the RFC 8288 Link header (GitHub, GitLab, Gitea / Forgejo)
+            // or Bitbucket's "next" in the answer.
             let next = null;
             const m = /<([^>]+)>\s*;\s*rel="?next"?/i.exec(res.headers.get('link') || '');
-            if (m) { try { const n = new URL(m[1], url); if (n.origin === new URL(url).origin && n.protocol === 'https:') next = n.href; } catch { /* ignored */ } }
-            return { status: res.status, ok: res.ok, data, rateLimited, next };
+            const nextRaw = m ? m[1] : (cfg.provider === 'bitbucket' && isPlainObject(data) && typeof data.next === 'string' ? data.next : null);
+            if (nextRaw) { try { const n = new URL(nextRaw, url); if (n.origin === new URL(url).origin && n.protocol === 'https:') next = n.href; } catch { /* ignored */ } }
+            return { status: res.status, ok: res.ok, data, text, rateLimited, next, provider: cfg.provider };
         }
-        /** A list over several pages (following the Link header): the items, truncated: true when maxPages ran out. */
-        async function gitPagedList(cfg, token, url, onFirstPage, what, maxPages = 10) {
+        /** The server's own error text: { message } (GitHub, GitLab, Gitea / Forgejo) or { error: { message } } (Bitbucket). */
+        function gitErrorText(data) {
+            if (!isPlainObject(data)) return '';
+            if (typeof data.message === 'string') return data.message;
+            if (isPlainObject(data.error) && typeof data.error.message === 'string') return data.error.message;
+            return '';
+        }
+        /**
+         * A list over several pages: the items, truncated: true when maxPages ran out. Follows the next page the server
+         * names; pageSize (Gitea / Forgejo, whose Link header a proxy may drop) asks for page=n+1 while pages come back full.
+         * Bitbucket wraps its items as { values }.
+         */
+        async function gitPagedList(cfg, token, url, onFirstPage, what, maxPages = 10, pageSize = 0) {
             const items = [];
             for (let i = 0; i < maxPages && url; i++) {
                 const r = await gitFetch(cfg, token, url);
                 if (i === 0 && onFirstPage) onFirstPage(r);
-                if (!r.ok || !Array.isArray(r.data)) throw gitHttpError(r, what);
-                items.push(...r.data);
-                url = r.next;
+                const page = Array.isArray(r.data) ? r.data : (cfg.provider === 'bitbucket' && isPlainObject(r.data) && Array.isArray(r.data.values) ? r.data.values : null);
+                if (!r.ok || !page) throw gitHttpError(r, what);
+                items.push(...page);
+                let next = r.next;
+                if (!next && pageSize && page.length >= pageSize) { const u = new URL(url); u.searchParams.set('page', String((Number(u.searchParams.get('page')) || 1) + 1)); next = u.href; }
+                url = next;
             }
             items.truncated = !!url;
             return items;
@@ -9147,17 +9201,27 @@ Orders DB,down,datastore,App,,,</pre></div>
             err.status = r.status;
             return err;
         }
+        /** What a token for this service needs to sync (shown with a 403). */
+        const GIT_TOKEN_NEEDS = {
+            github: 'read and write access to the repository\'s files', gitlab: 'read and write access to the repository\'s files',
+            bitbucket: 'the scopes read:repository:bitbucket and write:repository:bitbucket', gitea: 'the scope write:repository (read:repository to only read)'
+        };
         function gitHttpErrorOf(r, what) {
-            const msg = r.data && typeof r.data.message === 'string' ? ` (${r.data.message.slice(0, 160)})` : '';
+            const text = gitErrorText(r.data), msg = text ? ` (${text.slice(0, 160)})` : '';
+            const provider = r.provider || '';
             if (r.rateLimited) return new GitSyncError(`The server's request limit is used up${msg}. Wait a while and try again; signed-in requests (with an access token) get a much higher limit.`, 'ratelimit');
-            if (r.status === 401) return new GitSyncError('The server rejected the access token (401). Check that it is correct and has not expired.', 'auth');
-            if (r.status === 403) return new GitSyncError(`The access token is not allowed to ${what} (403)${msg}. It needs read and write access to the repository's files.`, 'auth');
+            if (r.status === 401) return new GitSyncError(provider === 'bitbucket'
+                ? 'Bitbucket rejected the sign-in (401). Check your Atlassian account email and the API token (app passwords no longer work), or use a repository access token without an email.'
+                : 'The server rejected the access token (401). Check that it is correct and has not expired.', 'auth');
+            if (r.status === 403) return new GitSyncError(`The access token is not allowed to ${what} (403)${msg}. It needs ${GIT_TOKEN_NEEDS[provider] || GIT_TOKEN_NEEDS.github}.`, 'auth');
             return new GitSyncError(`Could not ${what}: the server answered ${r.status}${msg}.`);
         }
         /**
-         * A GitHub or GitLab link to a JSON file → { provider, host, repo, branch, path } (as normalizeGitSync), or null.
-         * Understands github.com/<o>/<r>/blob|raw/<branch>/<path>, raw.githubusercontent.com/<o>/<r>/<branch>/<path>,
-         * GitHub Enterprise (<host>/api/v3) and GitLab (also self-hosted, with groups) <host>/<group…>/<project>/-/blob|raw/<branch>/<path>.
+         * A link to a JSON file → { provider, host, repo, branch, path } (as normalizeGitSync), or null. Understands
+         * github.com/<o>/<r>/blob|raw/<branch>/<path>, raw.githubusercontent.com/<o>/<r>/<branch>/<path>, GitHub Enterprise
+         * (<host>/api/v3), GitLab (also self-hosted, with groups) <host>/<group…>/<project>/-/blob|raw/<branch>/<path>,
+         * Bitbucket Cloud bitbucket.org/<workspace>/<repo>/src|raw/<branch>/<path> (and the API's …/2.0/repositories/…/src/…),
+         * and Gitea / Forgejo (codeberg.org or self-hosted) <host>/<o>/<r>/src|raw|media/branch|tag|commit/<ref>/<path>.
          * The branch is the first segment after blob/raw (a branch name with "/" in it is not supported).
          */
         function parseGitFileLink(input) {
@@ -9171,44 +9235,74 @@ Orders DB,down,datastore,App,,,</pre></div>
             // The branch starts at segs[i]; GitHub's Raw button writes it as refs/heads/<branch> (or refs/tags/<tag>).
             const ref = (i) => segs[i] === 'refs' && ['heads', 'tags'].includes(segs[i + 1]) && segs.length > i + 3
                 ? { branch: segs[i + 2], path: segs.slice(i + 3).join('/') } : { branch: segs[i], path: segs.slice(i + 1).join('/') };
+            const bitbucket = { provider: 'bitbucket', host: GIT_PROVIDERS.bitbucket.host };
             if (u.host === 'raw.githubusercontent.com') {
                 if (segs.length >= 4) cfg = { provider: 'github', host: GIT_PROVIDERS.github.host, repo: segs.slice(0, 2).join('/'), ...ref(2) };
+            } else if (u.host === 'bitbucket.org') {
+                if (segs.length >= 5 && ['src', 'raw'].includes(segs[2])) cfg = { ...bitbucket, repo: segs.slice(0, 2).join('/'), ...ref(3) };
+            } else if (u.host === 'api.bitbucket.org') {
+                if (segs.length >= 7 && segs[0] === '2.0' && segs[1] === 'repositories' && segs[4] === 'src') cfg = { ...bitbucket, repo: segs.slice(2, 4).join('/'), ...ref(5) };
             } else if (dash >= 2 && ['blob', 'raw'].includes(segs[dash + 1]) && segs.length >= dash + 4) {
                 cfg = { provider: 'gitlab', host: u.origin, repo: segs.slice(0, dash).join('/'), ...ref(dash + 2) };
+            } else if (segs.length >= 6 && ['src', 'raw', 'media'].includes(segs[2]) && ['branch', 'tag', 'commit'].includes(segs[3])) {
+                cfg = { provider: 'gitea', host: u.origin, repo: segs.slice(0, 2).join('/'), ...ref(4) };
             } else if (segs.length >= 5 && ['blob', 'raw'].includes(segs[2])) {
                 cfg = { provider: 'github', host: u.host === 'github.com' ? GIT_PROVIDERS.github.host : `${u.origin}/api/v3`, repo: segs.slice(0, 2).join('/'), ...ref(3) };
             }
             return cfg ? normalizeGitSync(cfg) : null;
         }
         const gitNotFound = (cfg) => Object.assign(new GitSyncError(`Repository "${cfg.repo}" was not found (404). Check the name; a private repository needs an access token.`, 'auth'), { status: 404 });
+        const gitBranchNotFound = (cfg) => Object.assign(new GitSyncError(`Branch ${cfg.branch} of ${cfg.repo} was not found (404), or the repository is private.`, 'auth'), { status: 404 });
+        /** A path as URL segments (each encoded, "/" kept). */
+        const gitPathUrl = (p) => p.split('/').map(encodeURIComponent).join('/');
         const GitRemote = {
-            fileUrl(cfg) {
-                if (cfg.provider === 'github') return `${cfg.host}/repos/${cfg.repo}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}`;
-                return `${cfg.host}/api/v4/projects/${encodeURIComponent(cfg.repo)}/repository/files/${encodeURIComponent(cfg.path)}`;
+            /** The repository's API address. */
+            repoUrl(cfg) {
+                if (cfg.provider === 'github') return `${cfg.host}/repos/${cfg.repo}`;
+                if (cfg.provider === 'bitbucket') return `${cfg.host}/2.0/repositories/${gitPathUrl(cfg.repo)}`;
+                if (cfg.provider === 'gitea') return `${cfg.host}/api/v1/repos/${gitPathUrl(cfg.repo)}`;
+                return `${cfg.host}/api/v4/projects/${encodeURIComponent(cfg.repo)}`;
             },
-            /** Checks that the token can open the repository (and, on GitHub, write to it). */
+            fileUrl(cfg) {
+                if (cfg.provider === 'github' || cfg.provider === 'gitea') return `${this.repoUrl(cfg)}/contents/${gitPathUrl(cfg.path)}`;
+                return `${this.repoUrl(cfg)}/repository/files/${encodeURIComponent(cfg.path)}`;   // GitLab (Bitbucket reads by commit: read())
+            },
+            fetch(cfg, token, url, opts) { return gitFetch(cfg, token, url, opts); },
+            /** Checks that the token can open the repository (and, on GitHub and Gitea / Forgejo, write to it). */
             async check(cfg, token) {
-                const url = cfg.provider === 'github' ? `${cfg.host}/repos/${cfg.repo}` : `${cfg.host}/api/v4/projects/${encodeURIComponent(cfg.repo)}`;
-                const r = await gitFetch(cfg, token, url);
+                const r = await this.fetch(cfg, token, this.repoUrl(cfg));
                 if (r.status === 404) throw new GitSyncError(`Repository "${cfg.repo}" not found (404). Check the name, and that the access token can see it.`);
                 if (!r.ok) throw gitHttpError(r, 'open the repository');
-                if (cfg.provider === 'github' && r.data && r.data.permissions && r.data.permissions.push === false) throw new GitSyncError('The access token can read this repository but not write to it.', 'auth');
+                if (['github', 'gitea'].includes(cfg.provider) && r.data && r.data.permissions && r.data.permissions.push === false) throw new GitSyncError('The access token can read this repository but not write to it.', 'auth');
             },
-            /** Branch names (up to 10 pages of 100; list.truncated when there are more). */
+            /** Branch names (up to 10 pages; list.truncated when there are more). */
             async branches(cfg, token) {
-                const url = cfg.provider === 'github' ? `${cfg.host}/repos/${cfg.repo}/branches?per_page=100` : `${cfg.host}/api/v4/projects/${encodeURIComponent(cfg.repo)}/repository/branches?per_page=100`;
-                const data = await gitPagedList(cfg, token, url, (r) => { if (r.status === 404) throw gitNotFound(cfg); }, 'list the branches');
+                const url = cfg.provider === 'github' ? `${this.repoUrl(cfg)}/branches?per_page=100`
+                    : cfg.provider === 'bitbucket' ? `${this.repoUrl(cfg)}/refs/branches?pagelen=100`
+                    : cfg.provider === 'gitea' ? `${this.repoUrl(cfg)}/branches?limit=50`
+                    : `${this.repoUrl(cfg)}/repository/branches?per_page=100`;
+                const data = await gitPagedList(cfg, token, url, (r) => { if (r.status === 404) throw gitNotFound(cfg); }, 'list the branches', 10, cfg.provider === 'gitea' ? 50 : 0);
                 const list = data.map(b => toText(b && b.name)).filter(n => n && n.length <= 100);
                 list.truncated = data.truncated;
                 return list;
             },
             /** The repository's default branch (or 'main'). */
             async defaultBranch(cfg, token) {
-                const url = cfg.provider === 'github' ? `${cfg.host}/repos/${cfg.repo}` : `${cfg.host}/api/v4/projects/${encodeURIComponent(cfg.repo)}`;
-                const r = await gitFetch(cfg, token, url);
+                const r = await this.fetch(cfg, token, this.repoUrl(cfg));
                 if (r.status === 404) throw gitNotFound(cfg);
                 if (!r.ok || !isPlainObject(r.data)) throw gitHttpError(r, 'open the repository');
-                return toText(r.data.default_branch) || 'main';
+                const name = cfg.provider === 'bitbucket' ? (isPlainObject(r.data.mainbranch) ? r.data.mainbranch.name : '') : r.data.default_branch;
+                return toText(name) || 'main';
+            },
+            /** The commit at the tip of cfg.branch (Bitbucket, Gitea / Forgejo), or null when there is no such branch. */
+            async branchTip(cfg, token) {
+                const url = cfg.provider === 'bitbucket' ? `${this.repoUrl(cfg)}/refs/branches/${encodeURIComponent(cfg.branch)}` : `${this.repoUrl(cfg)}/branches/${gitPathUrl(cfg.branch)}`;
+                const r = await this.fetch(cfg, token, url);
+                if (r.status === 404) return null;
+                if (!r.ok || !isPlainObject(r.data)) throw gitHttpError(r, 'open the branch');
+                const id = toText(cfg.provider === 'bitbucket' ? (isPlainObject(r.data.target) && r.data.target.hash) : (isPlainObject(r.data.commit) && r.data.commit.id));
+                if (!/^[0-9a-f]{40,64}$/.test(id)) throw new GitSyncError('The server sent an unexpected answer (no commit id).');
+                return id;
             },
             /** Folders and files on cfg.branch: [{ path, type: 'tree' | 'blob' }], at most 5000. */
             async tree(cfg, token) {
@@ -9216,14 +9310,34 @@ Orders DB,down,datastore,App,,,</pre></div>
                 const take = (list) => list.forEach(x => { if (isPlainObject(x) && out.length < 5000 && (x.type === 'tree' || x.type === 'blob')) out.push({ path: toText(x.path), type: x.type }); });
                 if (cfg.provider === 'github') {
                     // tree_sha takes a branch name; a "/" in it stays a path separator (encoded as %2F the ref may not be found).
-                    const r = await gitFetch(cfg, token, `${cfg.host}/repos/${cfg.repo}/git/trees/${cfg.branch.split('/').map(encodeURIComponent).join('/')}?recursive=1`);
-                    if (r.status === 404) throw Object.assign(new GitSyncError(`Branch ${cfg.branch} of ${cfg.repo} was not found (404), or the repository is private.`, 'auth'), { status: 404 });
+                    const r = await this.fetch(cfg, token, `${this.repoUrl(cfg)}/git/trees/${gitPathUrl(cfg.branch)}?recursive=1`);
+                    if (r.status === 404) throw gitBranchNotFound(cfg);
                     if (!r.ok || !isPlainObject(r.data) || !Array.isArray(r.data.tree)) throw gitHttpError(r, 'list the files');
                     take(r.data.tree);
                     if (r.data.truncated) out.truncated = true;   // GitHub stops at about 100,000 entries
+                } else if (cfg.provider === 'bitbucket' || cfg.provider === 'gitea') {
+                    // By commit: a branch name with "/" in it cannot be told apart from a path in these addresses.
+                    const tip = await this.branchTip(cfg, token);
+                    if (!tip) throw gitBranchNotFound(cfg);
+                    if (cfg.provider === 'bitbucket') {
+                        // Breadth-first to 6 folders deep; a deeper file can still be typed. 555: the listing took too long.
+                        const kinds = { commit_directory: 'tree', commit_file: 'blob' };
+                        const data = await gitPagedList(cfg, token, `${this.repoUrl(cfg)}/src/${tip}/?max_depth=6&pagelen=100`,
+                            (r) => { if (r.status === 555) throw new GitSyncError('The repository is too large to list. Type the file\'s path instead.'); }, 'list the files', 20);
+                        take(data.filter(isPlainObject).map(x => ({ path: x.path, type: kinds[x.type] })));
+                        if (data.truncated) out.truncated = true;
+                    } else {
+                        for (let page = 1; page <= 5; page++) {
+                            const r = await this.fetch(cfg, token, `${this.repoUrl(cfg)}/git/trees/${tip}?recursive=true&per_page=1000&page=${page}`);
+                            if (!r.ok || !isPlainObject(r.data) || !Array.isArray(r.data.tree)) throw gitHttpError(r, 'list the files');
+                            take(r.data.tree);
+                            if (!r.data.truncated) break;   // Gitea: "true if there are still more items after this page"
+                            if (page === 5) out.truncated = true;
+                        }
+                    }
                 } else {
                     for (let page = 1; page <= 10; page++) {
-                        const r = await gitFetch(cfg, token, `${cfg.host}/api/v4/projects/${encodeURIComponent(cfg.repo)}/repository/tree?ref=${encodeURIComponent(cfg.branch)}&recursive=true&per_page=100&page=${page}`);
+                        const r = await this.fetch(cfg, token, `${this.repoUrl(cfg)}/repository/tree?ref=${encodeURIComponent(cfg.branch)}&recursive=true&per_page=100&page=${page}`);
                         if (r.status === 404) throw Object.assign(new GitSyncError(`Branch ${cfg.branch} of ${cfg.repo} was not found (404), or the project is private.`, 'auth'), { status: 404 });
                         if (!r.ok || !Array.isArray(r.data)) throw gitHttpError(r, 'list the files');
                         take(r.data);
@@ -9235,48 +9349,83 @@ Orders DB,down,datastore,App,,,</pre></div>
                 list.truncated = !!out.truncated || out.length >= 5000;
                 return list;
             },
-            /** A GitHub user's or organisation's public repositories: [{ repo, branch, description }] (up to 10 pages of 100; list.truncated when there are more). */
+            /**
+             * The repositories of a user or organisation (GitHub, Gitea / Forgejo: public ones) or a Bitbucket workspace (those the
+             * token may see): [{ repo, branch, description }] (up to 10 pages; list.truncated when there are more).
+             */
             async userRepos(cfg, user, token) {
-                const data = await gitPagedList(cfg, token, `${cfg.host}/users/${encodeURIComponent(user)}/repos?per_page=100&sort=updated`,
-                    (r) => { if (r.status === 404) throw new GitSyncError(`No GitHub user or organisation called "${user}".`); }, 'list the repositories');
-                const list = data.filter(isPlainObject).map(x => ({ repo: toText(x.full_name), branch: toText(x.default_branch) || 'main', description: toText(x.description).slice(0, 120) })).filter(x => /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(x.repo));
+                const u = encodeURIComponent(user);
+                const url = cfg.provider === 'bitbucket' ? `${cfg.host}/2.0/repositories/${u}?pagelen=100&sort=-updated_on`
+                    : cfg.provider === 'gitea' ? `${cfg.host}/api/v1/users/${u}/repos?limit=50` : `${cfg.host}/users/${u}/repos?per_page=100&sort=updated`;
+                const who = cfg.provider === 'bitbucket' ? 'Bitbucket workspace' : `${GIT_PROVIDERS[cfg.provider].label} user or organisation`;
+                const data = await gitPagedList(cfg, token, url,
+                    (r) => { if (r.status === 404) throw new GitSyncError(`No ${who} called "${user}".`); }, 'list the repositories', 10, cfg.provider === 'gitea' ? 50 : 0);
+                const branchOf = (x) => cfg.provider === 'bitbucket' ? (isPlainObject(x.mainbranch) ? x.mainbranch.name : '') : x.default_branch;
+                const list = data.filter(isPlainObject).map(x => ({ repo: toText(x.full_name), branch: toText(branchOf(x)) || 'main', description: toText(x.description).slice(0, 120) })).filter(x => /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(x.repo));
                 list.truncated = data.truncated;
                 return list;
             },
-            /** { exists: false } or { exists: true, id, commit, text }. */
+            /** { exists: false, commit? } or { exists: true, id, commit, text }. id is the file's git blob id. */
             async read(cfg, token) {
-                const r = await gitFetch(cfg, token, `${this.fileUrl(cfg)}?ref=${encodeURIComponent(cfg.branch)}`);
+                if (cfg.provider === 'bitbucket') {
+                    // Read at the branch tip, which is also the parent the next commit must have (a 409 when it moved).
+                    const tip = await this.branchTip(cfg, token);
+                    if (!tip) return { exists: false, commit: '' };
+                    const r = await this.fetch(cfg, token, `${this.repoUrl(cfg)}/src/${tip}/${gitPathUrl(cfg.path)}`);
+                    if (r.status === 404) return { exists: false, commit: tip };
+                    if (!r.ok) throw gitHttpError(r, 'read the file');
+                    return { exists: true, id: await gitBlobSha(r.text), commit: tip, text: r.text };
+                }
+                const r = await this.fetch(cfg, token, `${this.fileUrl(cfg)}?ref=${encodeURIComponent(cfg.branch)}`);
                 if (r.status === 404) return { exists: false };
                 if (!r.ok || !isPlainObject(r.data)) throw gitHttpError(r, 'read the file');
+                if (cfg.provider === 'gitea' && r.data.type !== 'file') throw new GitSyncError(`${cfg.path} in the repository is not a file.`);
                 let b64 = r.data.content;
-                const id = toText(cfg.provider === 'github' ? r.data.sha : r.data.blob_id);
+                const id = toText(cfg.provider === 'gitlab' ? r.data.blob_id : r.data.sha);
                 if (!/^[0-9a-f]{40,64}$/.test(id)) throw new GitSyncError('The server sent an unexpected answer (no file id).');
                 if (cfg.provider === 'github' && (!b64 || r.data.encoding === 'none')) {   // files over 1 MB come from the blob API
-                    const b = await gitFetch(cfg, token, `${cfg.host}/repos/${cfg.repo}/git/blobs/${id}`);
+                    const b = await this.fetch(cfg, token, `${cfg.host}/repos/${cfg.repo}/git/blobs/${id}`);
                     if (!b.ok || !isPlainObject(b.data)) throw gitHttpError(b, 'read the file');
                     b64 = b.data.content;
                 }
                 let text;
                 try { text = base64ToUtf8(b64); } catch { throw new GitSyncError('The file in the repository could not be decoded.'); }
-                return { exists: true, id, commit: toText(r.data.last_commit_id), text };
+                return { exists: true, id, commit: toText(r.data.last_commit_id || r.data.last_commit_sha), text };
             },
             /** Writes text over the version last read (remote); returns the new file id. */
             async write(cfg, token, text, message, remote) {
+                const conflict = () => new GitSyncError('The file changed in the repository while syncing. Sync again.', 'conflict');
                 let r;
                 if (cfg.provider === 'github') {
                     const body = { message, content: utf8ToBase64(text), branch: cfg.branch };
                     if (remote.exists) body.sha = remote.id;
-                    r = await gitFetch(cfg, token, this.fileUrl(cfg), { method: 'PUT', body });
+                    r = await this.fetch(cfg, token, this.fileUrl(cfg), { method: 'PUT', body });
                     // 409: changed since read; 422 without a sha: someone created the file after we looked.
-                    if (r.status === 409 || (r.status === 422 && !remote.exists && /sha/i.test(toText(r.data && r.data.message)))) throw new GitSyncError('The file changed in the repository while syncing. Sync again.', 'conflict');
+                    if (r.status === 409 || (r.status === 422 && !remote.exists && /sha/i.test(gitErrorText(r.data)))) throw conflict();
+                } else if (cfg.provider === 'gitea') {
+                    // Create with POST, update with PUT and the blob id read. A stale id: 409 (Forgejo) or 422 (Gitea);
+                    // a file created after we looked: 422 "already exists".
+                    const body = { message, content: utf8ToBase64(text), branch: cfg.branch };
+                    if (remote.exists) body.sha = remote.id;
+                    r = await this.fetch(cfg, token, this.fileUrl(cfg), { method: remote.exists ? 'PUT' : 'POST', body });
+                    if (r.status === 409 || (r.status === 422 && /sha|exist/i.test(gitErrorText(r.data)))) throw conflict();
+                } else if (cfg.provider === 'bitbucket') {
+                    // One commit with the file as a form field named by its path; parents = the branch tip read, so a commit
+                    // made in between (to any file) answers 409 instead of being built on.
+                    const form = new URLSearchParams();
+                    form.set('message', message); form.set('branch', cfg.branch);
+                    if (remote.commit) form.set('parents', remote.commit);
+                    form.set(`/${cfg.path}`, text);
+                    r = await this.fetch(cfg, token, `${this.repoUrl(cfg)}/src`, { method: 'POST', form });
+                    if (r.status === 409) throw conflict();
                 } else {
                     const body = { branch: cfg.branch, content: text, commit_message: message, encoding: 'text' };
                     if (remote.exists && remote.commit) body.last_commit_id = remote.commit;
-                    r = await gitFetch(cfg, token, this.fileUrl(cfg), { method: remote.exists ? 'PUT' : 'POST', body });
-                    if (r.status === 400 && r.data && /changed|already exists/i.test(toText(r.data.message))) throw new GitSyncError('The file changed in the repository while syncing. Sync again.', 'conflict');
+                    r = await this.fetch(cfg, token, this.fileUrl(cfg), { method: remote.exists ? 'PUT' : 'POST', body });
+                    if (r.status === 400 && r.data && /changed|already exists/i.test(toText(r.data.message))) throw conflict();
                 }
                 if (!r.ok) throw gitHttpError(r, 'save the file');
-                const sha = cfg.provider === 'github' && r.data && r.data.content && toText(r.data.content.sha);
+                const sha = ['github', 'gitea'].includes(cfg.provider) && r.data && r.data.content && toText(r.data.content.sha);
                 return /^[0-9a-f]{40,64}$/.test(sha || '') ? sha : gitBlobSha(text);
             }
         };
@@ -14010,9 +14159,26 @@ Orders DB,down,datastore,App,,,</pre></div>
                 const provider = document.getElementById('git-provider'), host = document.getElementById('git-host');
                 provider.addEventListener('change', () => {
                     const defaults = Object.values(GIT_PROVIDERS).map(p => p.host);
-                    if (!host.value.trim() || defaults.includes(host.value.trim())) host.value = GIT_PROVIDERS[provider.value].host;
-                    host.placeholder = GIT_PROVIDERS[provider.value].host;
+                    if (!host.value.trim() || defaults.includes(host.value.trim()) || GIT_PROVIDERS[provider.value].fixedHost) host.value = GIT_PROVIDERS[provider.value].host;
+                    this.syncGitProviderFields();
                 });
+            }
+
+            /** Settings → Sync fields that depend on the service: Bitbucket's fixed API server and its account email. */
+            syncGitProviderFields() {
+                const p = GIT_PROVIDERS[document.getElementById('git-provider').value] ? document.getElementById('git-provider').value : 'github';
+                const host = document.getElementById('git-host'), help = document.getElementById('git-host-help');
+                host.placeholder = GIT_PROVIDERS[p].host;
+                host.readOnly = !!GIT_PROVIDERS[p].fixedHost;
+                help.textContent = p === 'bitbucket' ? 'Bitbucket Cloud always uses this address.' : p === 'gitea' ? 'Your Gitea or Forgejo server (https://), for example https://codeberg.org.' : '';
+                help.classList.toggle('d-none', !help.textContent);
+                document.getElementById('git-user-wrap').classList.toggle('d-none', p !== 'bitbucket');
+            }
+
+            /** The token typed in Settings → Sync; for Bitbucket with an account email, "email:token" (Basic auth). */
+            gitTypedToken() {
+                const token = document.getElementById('git-token').value.trim(), user = document.getElementById('git-user').value.trim();
+                return token && user && document.getElementById('git-provider').value === 'bitbucket' ? `${user}:${token}` : token;
             }
 
             renderGitSyncButton() {
@@ -14066,7 +14232,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                 const cfg = normalizeGitSync(this.state.gitSync) || { provider: 'github', host: GIT_PROVIDERS.github.host, repo: '', branch: 'main', path: 'threat-model.json' };
                 document.getElementById('git-provider').value = cfg.provider;
                 document.getElementById('git-host').value = cfg.host;
-                document.getElementById('git-host').placeholder = GIT_PROVIDERS[cfg.provider].host;
+                this.syncGitProviderFields();
                 document.getElementById('git-repo').value = cfg.repo;
                 document.getElementById('git-branch').value = cfg.branch;
                 document.getElementById('git-path').value = cfg.path;
@@ -14074,7 +14240,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                 document.getElementById('git-readable-path').value = cfg.readablePath || GIT_READABLE_DEFAULT_PATH;
                 GIT_READABLE_SECTIONS.forEach(k => { document.getElementById(`git-readable-sec-${k}`).checked = cfg.readable ? cfg.readableSections.includes(k) : true; });
                 this.syncGitReadableOptions();
-                ['git-token', 'git-passphrase', 'git-passphrase2'].forEach(id => { document.getElementById(id).value = ''; });
+                ['git-token', 'git-user', 'git-passphrase', 'git-passphrase2'].forEach(id => { document.getElementById(id).value = ''; });
                 if (!message && this.state.gitSync) {
                     const saved = this.gitTokens.has(gitServerKey(cfg)) || !!this.readGitSecrets()[gitServerKey(cfg)];
                     message = saved ? `Syncs with ${cfg.repo} (${cfg.branch}). A token for this server is saved in this browser.` : 'Enter an access token for this server to sync.';
@@ -14089,9 +14255,11 @@ Orders DB,down,datastore,App,,,</pre></div>
                 const cfg = normalizeGitSync({ provider: v('git-provider'), host: v('git-host'), repo: v('git-repo'), branch: v('git-branch'), path: v('git-path'),
                     readable: document.getElementById('git-readable').checked || undefined, readablePath: v('git-readable-path'), readableSections: GIT_READABLE_SECTIONS.filter(k => document.getElementById(`git-readable-sec-${k}`).checked) });
                 if (document.getElementById('git-readable').checked && !GIT_READABLE_SECTIONS.some(k => document.getElementById(`git-readable-sec-${k}`).checked)) { this.setGitStatus('Choose at least one section for the readable copy, or turn it off.', 'danger'); return; }
-                if (!cfg) { this.setGitStatus('Check the server (an https:// address), the repository (GitHub: owner/name; GitLab: group/project), the branch, the file (ending in .json) and the readable copy file (ending in .md).', 'danger'); return; }
+                if (!cfg) { this.setGitStatus('Check the server (an https:// address), the repository (owner/name; GitLab: group/project; Bitbucket: workspace/repository), the branch, the file (ending in .json) and the readable copy file (ending in .md).', 'danger'); return; }
+                if (cfg.provider === 'bitbucket' && /[:\s]/.test(v('git-user').trim())) { this.setGitStatus('Check the Atlassian account email.', 'danger'); return; }
+                if (cfg.provider === 'bitbucket' && v('git-user').trim() && !v('git-token').trim()) { this.setGitStatus('Enter the API token that goes with the email.', 'danger'); return; }
                 if (!(window.crypto && crypto.subtle)) { this.setGitStatus('Git sync needs the app to be opened over https:// or from localhost.', 'danger'); return; }
-                const token = v('git-token').trim(), pass = v('git-passphrase'), pass2 = v('git-passphrase2');
+                const token = this.gitTypedToken(), pass = v('git-passphrase'), pass2 = v('git-passphrase2');
                 const serverKey = gitServerKey(cfg), haveSaved = this.gitTokens.has(serverKey) || !!this.readGitSecrets()[serverKey];
                 if (!token && !haveSaved) { this.setGitStatus('Enter an access token.', 'danger'); return; }
                 if (token) {
@@ -14122,7 +14290,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                     this.setGitStatus(err instanceof GitSyncError ? err.message : `Could not connect: ${err.message}`, 'danger');
                 } finally {
                     this.gitConnecting = false;
-                    document.getElementById('git-token').value = '';
+                    document.getElementById('git-token').value = ''; document.getElementById('git-user').value = '';
                 }
             }
 
@@ -22692,7 +22860,7 @@ Orders DB,down,datastore,App,,,</pre></div>
             }
             /** A token for listing: the one typed in Settings, else the one unlocked on this page, else none (public). */
             gitListToken(cfg, typedId = 'git-token') {
-                const typed = (document.getElementById(typedId) || { value: '' }).value.trim();
+                const typed = typedId === 'git-token' ? this.gitTypedToken() : (document.getElementById(typedId) || { value: '' }).value.trim();
                 return typed || this.gitTokens.get(gitServerKey(cfg)) || null;
             }
             /** The message for a failed listing; a refused request made without a token while one is saved (locked) says how to unlock it. */
@@ -22813,23 +22981,31 @@ Orders DB,down,datastore,App,,,</pre></div>
                     if (/^https:\/\//i.test(input)) {
                         let u; try { u = new URL(input); } catch { say('That address is not valid.', 'danger'); return; }
                         const segs = u.pathname.split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch { return x; } }), dash = segs.indexOf('-');
-                        // GitHub: <owner>/<repo>[/tree|blob/<branch>/…]; GitLab: <group…>/<project>[/-/tree|blob/<branch>/…]. A clone address ends in .git.
-                        const ghLike = dash < 0 && ['tree', 'blob'].includes(segs[2]);
+                        // GitHub: <owner>/<repo>[/tree|blob/<branch>/…]; GitLab: <group…>/<project>[/-/tree|blob/<branch>/…];
+                        // Bitbucket: <workspace>/<repo>[/src/<branch>/…]; Gitea / Forgejo: <owner>/<repo>[/src/branch/<branch>/…]. A clone address ends in .git.
+                        const giteaLike = dash < 0 && segs[2] === 'src' && ['branch', 'tag', 'commit'].includes(segs[3]);
+                        const bbHost = u.host === 'bitbucket.org';
+                        const ghLike = dash < 0 && (['tree', 'blob'].includes(segs[2]) || (bbHost && segs[2] === 'src') || giteaLike);
                         const repoSegs = (dash >= 0 ? segs.slice(0, dash) : ghLike ? segs.slice(0, 2) : segs).map((x, i, a) => i === a.length - 1 ? x.replace(/\.git$/i, '') : x);
-                        // Everything after tree|blob: the branch name (which may itself contain "/") followed by a folder or file path.
-                        const refPath = dash >= 0 && ['tree', 'blob'].includes(segs[dash + 1]) ? segs.slice(dash + 2) : ghLike ? segs.slice(3) : [];
+                        // Everything after tree|blob|src: the branch name (which may itself contain "/") followed by a folder or file path.
+                        const refPath = dash >= 0 && ['tree', 'blob'].includes(segs[dash + 1]) ? segs.slice(dash + 2) : giteaLike ? segs.slice(4) : ghLike ? segs.slice(3) : [];
+                        const gitea = (extra) => ({ provider: 'gitea', host: u.origin, ...extra });
                         if (u.host === 'github.com' && repoSegs.length === 1) target = { provider: 'github', host: GIT_PROVIDERS.github.host, user: repoSegs[0] };
                         else if (u.host === 'github.com') target = { provider: 'github', host: GIT_PROVIDERS.github.host, repo: repoSegs.slice(0, 2).join('/'), refPath };
+                        else if (bbHost && repoSegs.length === 1) target = { provider: 'bitbucket', host: GIT_PROVIDERS.bitbucket.host, user: repoSegs[0] };
+                        else if (bbHost) target = { provider: 'bitbucket', host: GIT_PROVIDERS.bitbucket.host, repo: repoSegs.slice(0, 2).join('/'), refPath };
+                        else if (giteaLike || /(^|\.)(codeberg\.org|gitea\.|forgejo\.)/i.test(u.host)) target = repoSegs.length === 1 ? gitea({ user: repoSegs[0] }) : gitea({ repo: repoSegs.slice(0, 2).join('/'), refPath });
                         else if (dash >= 0 || /(^|\.)gitlab\./i.test(u.host)) target = { provider: 'gitlab', host: u.origin, repo: repoSegs.join('/'), refPath };
                         else {
                             target = { provider: 'gitlab', host: u.origin, repo: repoSegs.join('/'), refPath };
-                            // Not obviously GitLab: an owner/repository path may be GitHub Enterprise (tried below if GitLab does not know it).
-                            if (repoSegs.length === 2) target.orEnterprise = { provider: 'github', host: `${u.origin}/api/v3`, repo: repoSegs.join('/'), refPath };
+                            // Not obviously GitLab: an owner/repository path may be GitHub Enterprise, or else Gitea / Forgejo
+                            // (each tried below when the one before does not know the repository).
+                            if (repoSegs.length === 2) target.orEnterprise = { provider: 'github', host: `${u.origin}/api/v3`, repo: repoSegs.join('/'), refPath, orEnterprise: gitea({ repo: repoSegs.join('/'), refPath }) };
                         }
                     } else if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(input)) target = { provider: 'github', host: GIT_PROVIDERS.github.host, repo: input };
                     else if (/^[A-Za-z0-9-]{1,39}$/.test(input)) target = { provider: 'github', host: GIT_PROVIDERS.github.host, user: input };
                     else { say('Enter owner/repository, a GitHub user, or a project address.', 'danger'); return; }
-                    if (target.user && !/^[A-Za-z0-9-]{1,39}$/.test(target.user)) { say('That GitHub user name is not valid.', 'danger'); return; }
+                    if (target.user && !(target.provider === 'github' ? /^[A-Za-z0-9-]{1,39}$/ : /^[A-Za-z0-9_.-]{1,64}$/).test(target.user)) { say(`That ${target.provider === 'bitbucket' ? 'workspace' : 'user'} name is not valid.`, 'danger'); return; }
                 }
                 const base = normalizeGitSync({ provider: target.provider, host: target.host, repo: target.repo || 'x/y', branch: target.branch || 'main', path: 'threat-model.json' });
                 if (!base) {
@@ -22852,9 +23028,9 @@ Orders DB,down,datastore,App,,,</pre></div>
                     if (target.user) {
                         say(`Listing the repositories of ${target.user}…`);
                         const repos = await GitRemote.userRepos(base, target.user, token);
-                        list.replaceChildren(...repos.map(r => btn(r.repo, r.description, () => { this.gitImportBusy = false; this.browseGitRepository({ provider: 'github', host: base.host, repo: r.repo, branch: r.branch }); })));
+                        list.replaceChildren(...repos.map(r => btn(r.repo, r.description, () => { this.gitImportBusy = false; this.browseGitRepository({ provider: base.provider, host: base.host, repo: r.repo, branch: r.branch }); })));
                         const cut = repos.truncated ? ` Only the first ${repos.length} are listed; type owner/repository for any other.` : '';
-                        say(repos.length ? `${repos.length} repositor${repos.length === 1 ? 'y' : 'ies'}: choose one.${cut}` : `${target.user} has no public repositories.`, repos.length ? 'muted' : 'warning');
+                        say(repos.length ? `${repos.length} repositor${repos.length === 1 ? 'y' : 'ies'}: choose one.${cut}` : `${target.user} has no ${base.provider === 'bitbucket' ? '' : 'public '}repositories${base.provider === 'bitbucket' && !token ? ' you can see without a token' : ''}.`, repos.length ? 'muted' : 'warning');
                         return;
                     }
                     say(`Looking for threat models in ${base.repo}…`);
@@ -22862,8 +23038,8 @@ Orders DB,down,datastore,App,,,</pre></div>
                     if (!branch) {
                         try { branch = await GitRemote.defaultBranch(base, token); }
                         catch (err) {
-                            // A self-hosted server that is not GitLab may be GitHub Enterprise: when GitLab's API does not know the
-                            // project (404) or does not answer, try GitHub's API on the same host. Any other answer is GitLab's.
+                            // A self-hosted server that is not GitLab may be GitHub Enterprise, then Gitea / Forgejo: when one API does
+                            // not know the project (404) or does not answer, try the next on the same host. Any other answer is final.
                             if (!target.orEnterprise || !(err instanceof GitSyncError) || !(err.status === 404 || err.kind === 'network')) throw err;
                             this.gitImportBusy = false;
                             return await this.browseGitRepository(target.orEnterprise);
@@ -22997,7 +23173,7 @@ Orders DB,down,datastore,App,,,</pre></div>
                 if (this.gitImportBusy) return;
                 const link = document.getElementById('git-import-url').value, typed = document.getElementById('git-import-token').value.trim();
                 const cfg = picked || parseGitFileLink(link);
-                if (!cfg) { this.showGitImportError('Paste a GitHub or GitLab link to a .json file, for example https://github.com/owner/repo/blob/main/threat-model.json.'); return; }
+                if (!cfg) { this.showGitImportError('Paste a GitHub, GitLab, Bitbucket or Gitea / Forgejo link to a .json file, for example https://github.com/owner/repo/blob/main/threat-model.json.'); return; }
                 const btn = document.getElementById('btn-git-import-go');
                 this.gitImportBusy = true; btn.disabled = true; this.showGitImportError('');
                 const name = `${cfg.repo}/${cfg.path}`;

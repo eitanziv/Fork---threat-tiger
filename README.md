@@ -27,7 +27,7 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 *   **Threat register**: likelihood × impact scoring, status and mitigation tracking, search and filters (severity, STRIDE category, status, "needs review"). Click a threat to jump to its component.
 *   **Insights**: summary tiles, open-risk heat map, STRIDE coverage per component, boundary crossings, model checks (unconnected components, duplicate names, …) and ranked attack paths from entry points to crown jewels, highlighted on the canvas and listed in the Markdown report.
 *   **Reviews and diagram clarity**: a review mode that freezes the layout while threats and properties stay editable, a title block (diagram level, version, status, author, date) and an automatic legend for the canvas, PNG and print, and elbow (right-angle) connectors.
-*   **Git sync**: save and load the model in a GitHub or GitLab repository (also self-hosted) with one button; the token is stored encrypted with your passphrase.
+*   **Git sync**: save and load the model in a GitHub, GitLab, Bitbucket Cloud or Gitea / Forgejo repository (also self-hosted, and codeberg.org) with one button; the token is stored encrypted with your passphrase.
 *   **Undo / redo**, automatic **History** snapshots, and an activity log.
 *   **Import / export**: JSON (full, or a git-friendly variant that diffs cleanly), Mermaid flowcharts (import: nodes become flowchart shapes, subgraphs trust zones, laid out automatically), CSV, Markdown report (with an embedded Mermaid diagram), Mermaid diagram, PNG and a print-ready report.
 *   **Keyboard and screen-reader friendly**, works on narrow screens, light and dark canvas themes, isometric views.
@@ -93,7 +93,7 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 **1.25.0** adds the canvas editing basics: a **right-click menu** (also <kbd>Shift</kbd>+<kbd>F10</kbd>), **select all** (<kbd>Ctrl/⌘</kbd>+<kbd>A</kbd>), **duplicate** (<kbd>Ctrl/⌘</kbd>+<kbd>D</kbd>), **groups** (<kbd>Ctrl/⌘</kbd>+<kbd>G</kbd>, saved with the model), **drawing order** (bring to front, send to back, one step forward or back) and **find** (<kbd>Ctrl/⌘</kbd>+<kbd>F</kbd>, across every page).
 
 **1.24.0**
-*   **Import a threat model from git:** ☰ → *Import threat model from git…*, paste the GitHub or GitLab link to a `.json` file, and it opens (public repositories need no token). See [Importing a model from GitHub or GitLab](#importing-a-model-from-github-or-gitlab).
+*   **Import a threat model from git:** ☰ → *Import threat model from git…*, paste the GitHub, GitLab, Bitbucket or Gitea / Forgejo link to a `.json` file, and it opens (public repositories need no token). See [Importing a model from git](#importing-a-model-from-git).
 *   **Readable copy sections:** choose what the git sync Markdown file holds: Diagram, Risk summary, Threats, Mitigations, Data flows, Components.
 *   **Settings in tabs:** *Visuals*, *Profiles*, *Live status* and *Sync*. The window sits near the top and keeps its size, so it no longer jumps when you switch tabs.
 *   **Six new icon sets** under Data Nodes & Icons (about 3,450 icons): *Security architecture (OSA)*, *Tabler (general)*, *IBM Carbon*, *Red Hat*, *SaaS & dev logos* and *Font Awesome brands*. Each loads when you open it, is classified so threat suggestions work, and can be hidden with ☰ → View → Icon sets or in a profile. Licences are in [vendor/stencils/README.md](vendor/stencils/README.md).
@@ -106,7 +106,7 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 
 **1.23.1:** the readable copy is now `README.md` by default (the repository's front page), and its name can be changed in Settings → Git sync → *Readable copy file*.
 
-**1.23.0** adds a **readable copy** to git sync: besides the JSON, Threat Tiger can also commit a Markdown file (`README.md` by default, name changeable in Settings) that GitHub and GitLab show as a page, with the Mermaid diagram drawn on top and (if you choose the full report) the risk summary, threats and mitigations below, like the printed report. See [Syncing with GitHub or GitLab](#syncing-with-github-or-gitlab).
+**1.23.0** adds a **readable copy** to git sync: besides the JSON, Threat Tiger can also commit a Markdown file (`README.md` by default, name changeable in Settings) that GitHub and GitLab show as a page, with the Mermaid diagram drawn on top and (if you choose the full report) the risk summary, threats and mitigations below, like the printed report. See [Syncing with git](#syncing-with-git).
 
 **1.22.1** fixes the format painter for processes, data stores, external entities and infrastructure: it now copies their display look (card, icon only, circle badge and colours), and says why when a paint changes nothing.
 
@@ -146,7 +146,7 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 - **3D:** a 3D checkbox for every flowchart shape, real isometric solids in the NE and NW views, and new sphere, cone, pyramid and stacked-layer shapes. The old Database and Cube items are now a 3D connector and a 3D process (older models convert automatically).
 - **Table** in Text Items, and swimlane-style **Pool, Vertical lanes, Group / frame** and **Phases** containers, all with the swimlane colour themes.
 
-**1.18.0** added **git sync with GitHub and GitLab** (see [Syncing with GitHub or GitLab](#syncing-with-github-or-gitlab)), a **desktop-style ☰ menu** whose View, Icon sets and Panel tabs open as flyout windows, **basic touch support**, a warning when another tab changes the same model, and fixes for all 50 issues from the November 2026 bug check (see the [changelog](CHANGELOG.md)).
+**1.18.0** added **git sync with GitHub and GitLab** (see [Syncing with git](#syncing-with-git)), a **desktop-style ☰ menu** whose View, Icon sets and Panel tabs open as flyout windows, **basic touch support**, a warning when another tab changes the same model, and fixes for all 50 issues from the November 2026 bug check (see the [changelog](CHANGELOG.md)).
 
 **1.17.0:** elbow connectors find their own way around shapes. Move a shape onto an elbow line and the line detours; move it away and the line straightens again. A flow never runs through its own two shapes.
 
@@ -186,12 +186,12 @@ A demo site is available here: [https://jozeta.github.io/threat-tiger/threat-tig
 
 All other actions (import, export, reports, History, help) are in the **☰ menu** at the top right.
 
-### Importing a model from GitHub or GitLab
+### Importing a model from git
 
-1.  Copy the link to the `.json` file: its page (`https://github.com/owner/repo/blob/main/threat-model.json`, GitLab `https://gitlab.com/group/project/-/blob/main/threat-model.json`) or its raw link. Self-hosted GitLab and GitHub Enterprise links work too; a branch name containing `/` is not supported.
+1.  Copy the link to the `.json` file: its page (`https://github.com/owner/repo/blob/main/threat-model.json`, GitLab `https://gitlab.com/group/project/-/blob/main/threat-model.json`) or its raw link. Self-hosted GitLab and GitHub Enterprise links work too, and so do Bitbucket Cloud (`https://bitbucket.org/workspace/repo/src/main/threat-model.json`) and Gitea / Forgejo, on codeberg.org or your own server (`https://codeberg.org/owner/repo/src/branch/main/threat-model.json`). A branch name containing `/` is not supported.
 2.  Open **☰ → Import threat model from git…**, paste the link and press **Open**. Only the server in the link is contacted. The file is checked like any imported model and opened; your current model is saved to History first.
-3.  For a **private repository**, paste an access token that can read the file (used for that one download, never saved), or leave the field empty to use the token saved for that server under **Settings → Sync** (you are asked for its passphrase).
-4.  **Browse instead of pasting a link:** under *Or browse a repository* enter `owner/repository`, a GitHub user or organisation (choose one of their public repositories), or a GitLab project address, and press **Browse**. The Threat Tiger models in it are listed by title (JSON files are checked by content, likely names such as `*.threat-tiger.json` and `threat-model.json` first, at most 25 per repository); click one to open it.
+3.  For a **private repository**, paste an access token that can read the file (Bitbucket: `your-email:API-token`; used for that one download, never saved), or leave the field empty to use the token saved for that server under **Settings → Sync** (you are asked for its passphrase).
+4.  **Browse instead of pasting a link:** under *Or browse a repository* enter `owner/repository`, a GitHub user or organisation (choose one of their public repositories), or a repository's address on GitLab, GitHub Enterprise, Bitbucket or Gitea / Forgejo (a Bitbucket workspace or Gitea / Forgejo user address lists their repositories first), and press **Browse**. On a server that is not obviously GitLab, Threat Tiger asks GitLab's API first, then GitHub Enterprise's, then Gitea's. The Threat Tiger models in it are listed by title (JSON files are checked by content, likely names such as `*.threat-tiger.json` and `threat-model.json` first, at most 25 per repository); click one to open it.
 
 ### Importing a diagram from Threat Dragon, draw.io, Excalidraw or a picture
 
@@ -200,21 +200,25 @@ All other actions (import, export, reports, History, help) are in the **☰ menu
 3.  **Import** replaces the current model; the old one goes to History first.
 4.  **A plain picture** (screenshot, photo, whiteboard) has no diagram data. Press **Copy prompt**, paste the prompt and the picture into any AI chat, paste its Mermaid answer back and press **Open in Mermaid import**. Threat Tiger itself sends nothing; check the result, because an AI can misread arrows and dashed lines.
 
-### Syncing with GitHub or GitLab
+### Syncing with git
 
-1.  Create an access token: on GitHub a *fine-grained token* for the one repository with **Contents: Read and write**; on GitLab a personal or project access token with the **api** scope.
+1.  Create an access token:
+    - **GitHub:** a *fine-grained token* for the one repository with **Contents: Read and write**.
+    - **GitLab:** a personal or project access token with the **api** scope.
+    - **Bitbucket Cloud:** an Atlassian **API token** with the scopes **read:repository:bitbucket** and **write:repository:bitbucket**, used together with your Atlassian account email (app passwords stopped working in June 2026). A repository, project or workspace access token works too, without the email.
+    - **Gitea / Forgejo:** an access token with **write:repository**. A self-hosted server must allow requests from this page: in its `app.ini`, set `[cors]` `ENABLED = true` and `ALLOW_DOMAIN` to the address you open Threat Tiger at (codeberg.org already allows it).
 2.  Open **☰ → Settings… → Sync** and fill in **Git sync**:
-    - **Service:** GitHub or GitLab.
-    - **Server:** defaults to `https://api.github.com` or `https://gitlab.com`. For GitHub Enterprise use `https://your-host/api/v3`; for self-hosted GitLab use `https://your-host`.
-    - **Repository:** `owner/name` (GitLab: `group/subgroup/project`).
+    - **Service:** GitHub, GitLab, Bitbucket Cloud or Gitea / Forgejo.
+    - **Server:** defaults to `https://api.github.com`, `https://gitlab.com`, `https://api.bitbucket.org` (fixed) or `https://codeberg.org`. For GitHub Enterprise use `https://your-host/api/v3`; for self-hosted GitLab, Gitea or Forgejo use `https://your-host`.
+    - **Repository:** `owner/name` (GitLab: `group/subgroup/project`; Bitbucket: `workspace/repository`).
     - **Branch:** defaults to `main`. The list button next to it shows the repository's branches.
     - **File in the repository:** defaults to `threat-model.json`; folders work (`models/payments/threat-model.json`). The folder button next to it lists the repository's folders and JSON files: pick a file, or a folder to put `threat-model.json` in.
-    - **Also commit a readable copy (Markdown):** off by default. Also writes a Markdown file that GitHub and GitLab show with the diagram drawn. It is written fresh on every sync and never read back: edits made to it in the repository are overwritten, and an unchanged model makes no new commit. To change these settings later, change them and press **Connect** again (the token can stay empty).
+    - **Also commit a readable copy (Markdown):** off by default. Also writes a Markdown file that the repository's web pages show (GitHub, GitLab, Gitea and Forgejo draw the diagram). It is written fresh on every sync and never read back: edits made to it in the repository are overwritten, and an unchanged model makes no new commit. To change these settings later, change them and press **Connect** again (the token can stay empty).
     - **Readable copy file:** the path of that file in the repository, ending in `.md`; defaults to `README.md`, the repository's front page. It replaces any file with that name.
     - **Include in the readable copy:** any of **Diagram** (Mermaid; flows that cross a trust boundary are red), **Risk summary**, **Threats** (one block each: severity, risk score, likelihood and impact, status, description, mitigations), **Mitigations**, **Data flows** and **Components**; all are ticked by default and are written in that order, like the printed report.
-    - **Access token** and a **passphrase** (8+ characters) that encrypts the token in this browser.
+    - **Access token** (Bitbucket: also the **Atlassian account email**) and a **passphrase** (8+ characters) that encrypts them in this browser.
 3.  Press **Connect**. Threat Tiger checks that the token can open the repository, then shows the **⟳** sync button next to ☰.
-4.  Press **⟳** to sync. If only your copy changed, it is saved to the repository (as a commit in the git-friendly JSON format); if only the repository copy changed, it is loaded (your previous version goes to History); if both changed, you choose **Keep mine**, **Take theirs** or **Cancel**. After a reload, the first sync asks for your passphrase.
+4.  Press **⟳** to sync. Nothing is overwritten unseen: GitHub and Gitea / Forgejo check the file's version, GitLab its last commit and Bitbucket the branch's latest commit, so a change made in between stops the save (sync again). If only your copy changed, it is saved to the repository (as a commit in the git-friendly JSON format); if only the repository copy changed, it is loaded (your previous version goes to History); if both changed, you choose **Keep mine**, **Take theirs** or **Cancel**. After a reload, the first sync asks for your passphrase.
 
 **Several models:** every model you connect or sync is remembered in this browser (up to 20). With more than one, a **⌄** menu next to ⟳ switches between them: the open model goes to History, and if it has changes that are not synced you are asked first. **×** removes a model from the list.
 

@@ -341,3 +341,45 @@ test('payloads in git browse results, synced-model titles and imported diagrams 
   expect(await injectedNodes(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test('payloads from Bitbucket and Gitea / Forgejo (repository descriptions, model titles, error texts) never inject markup', async ({ page }) => {
+  const errors = trackPageErrors(page);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const cors = { 'access-control-allow-origin': '*' };
+  const evilModel = JSON.stringify({ appVersion: '1.28.0', projectTitle: INJ[0], elements: [{ id: 'n1', type: 'process', name: INJ[1], x: 0, y: 0 }], flows: [], threats: [] });
+  const tip = 'c'.repeat(40);
+  await page.route('https://api.bitbucket.org/**', (route) => {
+    const req = route.request(), p = new URL(req.url()).pathname;
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': '*' } });
+    if (p === '/2.0/repositories/evil') return route.fulfill({ headers: cors, json: { values: [{ full_name: 'evil/models', mainbranch: { name: 'main' }, description: INJ[2] }, { full_name: INJ[3], mainbranch: { name: 'main' } }] } });
+    if (p === '/2.0/repositories/evil/models/refs/branches/main') return route.fulfill({ headers: cors, json: { name: 'main', target: { hash: tip } } });
+    if (p === `/2.0/repositories/evil/models/src/${tip}/`) return route.fulfill({ headers: cors, json: { values: [{ type: 'commit_file', path: 'a.json' }, { type: 'commit_directory', path: INJ[1] }] } });
+    if (p === `/2.0/repositories/evil/models/src/${tip}/a.json`) return route.fulfill({ headers: { ...cors, 'content-type': 'text/plain' }, body: evilModel });
+    return route.fulfill({ status: 418, headers: cors, json: { type: 'error', error: { message: INJ[0] } } });
+  });
+  await page.route('https://codeberg.org/api/v1/**', (route) => {
+    const req = route.request(), p = new URL(req.url()).pathname;
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': '*' } });
+    if (p === '/api/v1/users/evil/repos') return route.fulfill({ headers: cors, json: [{ full_name: 'evil/models', default_branch: 'main', description: INJ[3] }] });
+    return route.fulfill({ status: 500, headers: cors, json: { message: INJ[1] } });
+  });
+  await openApp(page, { session: demoSession() });
+  await page.evaluate(() => document.getElementById('btn-import-git').click());
+  await page.fill('#git-import-repo', 'https://bitbucket.org/evil');
+  await page.click('#btn-git-import-browse');
+  await expect(page.locator('#git-import-list')).toContainText(INJ[2]);
+  await expect(page.locator('#git-import-list button')).toHaveCount(1);   // a name that is not workspace/repository is left out
+  await page.locator('#git-import-list button').first().click();
+  await expect(page.locator('#git-import-list')).toContainText(INJ[0]);
+  // A server error text is shown as text.
+  await page.fill('#git-import-url', 'https://bitbucket.org/evil/other/src/main/x.json');
+  await page.click('#btn-git-import-go');
+  await expect(page.locator('#git-import-error')).toContainText(INJ[0]);
+  await page.fill('#git-import-repo', 'https://codeberg.org/evil');
+  await page.click('#btn-git-import-browse');
+  await expect(page.locator('#git-import-list')).toContainText(INJ[3]);
+  await page.locator('#git-import-list button').first().click();
+  await expect(page.locator('#git-import-status')).toContainText(INJ[1]);
+  expect(await injectedNodes(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
